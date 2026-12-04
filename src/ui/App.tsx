@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { modoDemo } from '../data/demo'
 import RequireAuth from './RequireAuth'
 import Layout from './Layout'
 import Inicio from './pages/Inicio'
@@ -11,11 +12,12 @@ import Progresso from './pages/Progresso'
 import Login from './pages/Login'
 
 type Guard = ComponentType<{ children: ReactNode }>
+const Livre: Guard = ({ children }) => <>{children}</>
 
-export function AppRoutes({ Guard = RequireAuth }: { Guard?: Guard }) {
+export function AppRoutes({ Guard = modoDemo ? Livre : RequireAuth }: { Guard?: Guard }) {
   return (
     <Routes>
-      <Route path="/login" element={<Login />} />
+      <Route path="/login" element={modoDemo ? <Navigate to="/" replace /> : <Login />} />
       <Route element={<Guard><Layout /></Guard>}>
         <Route path="/" element={<Inicio />} />
         <Route path="/trilhas" element={<Trilhas />} />

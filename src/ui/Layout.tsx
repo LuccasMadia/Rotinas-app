@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import AvisoDemo from './AvisoDemo'
 
 const itens = [
   { to: '/', rotulo: 'Estudar', icone: '▶' },
@@ -22,6 +23,7 @@ export default function Layout() {
         ))}
       </nav>
       <main className="mx-auto w-full max-w-3xl flex-1 p-4 pb-28 md:p-8">
+        <AvisoDemo />
         <Outlet />
       </main>
       <nav className="fixed inset-x-0 bottom-0 grid grid-cols-3 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden dark:border-slate-800 dark:bg-slate-950/95">

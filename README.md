@@ -6,6 +6,13 @@ PWA pessoal que organiza cada matéria como uma **trilha de blocos** de 30–45 
 - Prompt para gerar as trilhas no chat do Claude: `docs/prompt-gerar-trilha.md` (também dentro do app, em Importar → "Como gerar o JSON")
 - Exemplo de trilha para importar: `examples/trilha-exemplo.json`
 
+## Modo demonstração (sem banco)
+
+Sem o `.env.local` (ou com `VITE_MODO_DEMO=1`), o app abre direto, sem login, com duas trilhas de exemplo e um histórico de estudos.
+Tudo o que você faz (concluir blocos, quiz, importar, mudar prazo) fica salvo só no navegador. O botão "Restaurar exemplo", na faixa amarela, volta ao início.
+
+`npm install` e `npm run dev`, depois abra http://localhost:5173. Para testar no iPad ou no celular na mesma rede Wi-Fi: `npm run dev -- --host` e abra o endereço "Network" que aparecer.
+
 ## Rodar localmente
 
 1. Configure o Supabase seguindo `docs/setup-supabase.md` (cria o `.env.local`).
