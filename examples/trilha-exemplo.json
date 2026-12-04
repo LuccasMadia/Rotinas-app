@@ -1,0 +1,173 @@
+{
+  "versao": 1,
+  "trilha": {
+    "titulo": "Fundamentos da Administração (exemplo)",
+    "frente": "faculdade",
+    "prazo": "2027-02-15",
+    "unidades": [
+      {
+        "titulo": "Unidade 1 — Escolas da Administração",
+        "blocos": [
+          {
+            "titulo": "Administração Científica",
+            "tipo": "conteudo",
+            "duracao_min": 40,
+            "tags": ["Ler", "iPad"],
+            "saber": "- **Taylor (1911)**: *Princípios da Administração Científica* — foco na **tarefa**, estudo de **tempos e movimentos**.\n- Princípios: **planejamento**, **preparo**, **controle** e **execução**.\n- **Homo economicus**: o trabalhador é motivado por dinheiro.",
+            "atividade": "Desenhe uma **linha do tempo** de 1900 a 1930 com Taylor e Ford. Ao lado, anote uma tarefa do seu plantão que poderia ser cronometrada e padronizada.",
+            "avisos": "A página 12 do PDF era um vídeo; o trecho sobre Gantt foi completado com a teoria padrão."
+          },
+          {
+            "titulo": "Teoria Clássica",
+            "tipo": "conteudo",
+            "duracao_min": 35,
+            "tags": ["Ler", "iPad"],
+            "saber": "- **Fayol (1916)**: foco na **estrutura**.\n- Funções do administrador (**POCCC**): prever, organizar, comandar, coordenar e controlar.\n- 14 princípios, entre eles **unidade de comando** e **divisão do trabalho**.",
+            "atividade": "Monte uma **tabela comparativa** Taylor × Fayol: foco, ênfase, visão do trabalhador."
+          },
+          {
+            "titulo": "Relações Humanas",
+            "tipo": "conteudo",
+            "duracao_min": 40,
+            "tags": ["Ler", "iPad"],
+            "saber": "- **Elton Mayo** — **Experiência de Hawthorne (1927–1932)**.\n- Ênfase nas **pessoas** e nos **grupos informais**.\n- **Homo social**: motivação por reconhecimento e pertencimento.",
+            "atividade": "Faça um **mapa mental** com Hawthorne no centro e aplique: o que motiva sua equipe no trabalho além do salário?"
+          },
+          {
+            "titulo": "Quiz — Unidade 1",
+            "tipo": "quiz",
+            "duracao_min": 10,
+            "tags": ["Praticar"],
+            "quiz": [
+              {
+                "enunciado": "Associe corretamente: a ênfase na estrutura organizacional é característica de qual autor?",
+                "alternativas": ["Taylor", "Fayol", "Mayo", "Ford"],
+                "correta": 1,
+                "explicacao": "Fayol (Teoria Clássica) enfatiza a estrutura; Taylor enfatiza a tarefa."
+              },
+              {
+                "enunciado": "Assinale a alternativa INCORRETA sobre a Experiência de Hawthorne.",
+                "alternativas": [
+                  "Foi conduzida por Elton Mayo.",
+                  "Revelou a importância dos grupos informais.",
+                  "Concluiu que a iluminação era o principal fator de produtividade.",
+                  "Deu origem à Escola das Relações Humanas."
+                ],
+                "correta": 2,
+                "explicacao": "A experiência mostrou que fatores sociais pesavam mais do que a iluminação."
+              },
+              {
+                "enunciado": "O conceito de homo economicus está ligado a qual abordagem?",
+                "alternativas": ["Relações Humanas", "Administração Científica", "Burocracia", "Contingência"],
+                "correta": 1,
+                "explicacao": "Taylor via o trabalhador como motivado principalmente por recompensa financeira."
+              },
+              {
+                "enunciado": "POCCC corresponde às funções propostas por:",
+                "alternativas": ["Fayol", "Weber", "Taylor", "Drucker", "Mayo"],
+                "correta": 0,
+                "explicacao": "Prever, Organizar, Comandar, Coordenar e Controlar são as funções de Fayol."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "titulo": "Unidade 2 — Planejamento e Finanças Básicas",
+        "blocos": [
+          {
+            "titulo": "Níveis de planejamento",
+            "tipo": "conteudo",
+            "duracao_min": 40,
+            "tags": ["Ler", "iPad"],
+            "saber": "- **Estratégico**: longo prazo, organização inteira, alta direção.\n- **Tático**: médio prazo, departamentos, gerência.\n- **Operacional**: curto prazo, tarefas, supervisão.",
+            "atividade": "Desenhe uma **pirâmide** com os três níveis e escreva um exemplo de cada para a sua consultoria MADIA."
+          },
+          {
+            "titulo": "Juros simples",
+            "tipo": "conteudo",
+            "duracao_min": 45,
+            "tags": ["Praticar"],
+            "saber": "- Fórmula: **J = C · i · n** e **M = C + J**.\n- Taxa e prazo sempre na **mesma unidade de tempo**.",
+            "atividade": "Resolva os exercícios no iPad mostrando cada passo.",
+            "exercicios": "**Resolvido:** C = R$ 1.000, i = 2% a.m., n = 5 meses → J = 1000 · 0,02 · 5 = **R$ 100**; M = **R$ 1.100**.\n\n**Para fazer:** C = R$ 2.500, i = 1,5% a.m., n = 8 meses. Calcule J e M.\n\n**Gabarito:** J = R$ 300; M = R$ 2.800."
+          },
+          {
+            "titulo": "Análise SWOT",
+            "tipo": "conteudo",
+            "duracao_min": 35,
+            "tags": ["Ler", "iPad"],
+            "saber": "- **Forças** e **Fraquezas**: ambiente **interno**.\n- **Oportunidades** e **Ameaças**: ambiente **externo**.",
+            "atividade": "Monte a **matriz SWOT** da MADIA em quatro quadrantes."
+          },
+          {
+            "titulo": "Quiz — Unidade 2",
+            "tipo": "quiz",
+            "duracao_min": 10,
+            "tags": ["Praticar"],
+            "quiz": [
+              {
+                "enunciado": "O planejamento de médio prazo, voltado aos departamentos, é o:",
+                "alternativas": ["Estratégico", "Tático", "Operacional", "Contingencial"],
+                "correta": 1,
+                "explicacao": "O nível tático liga a estratégia às operações, no médio prazo."
+              },
+              {
+                "enunciado": "Um capital de R$ 1.000 a 3% a.m. por 4 meses, em juros simples, rende:",
+                "alternativas": ["R$ 30", "R$ 120", "R$ 1.120", "R$ 112"],
+                "correta": 1,
+                "explicacao": "J = 1000 · 0,03 · 4 = R$ 120."
+              },
+              {
+                "enunciado": "Na matriz SWOT, ameaças pertencem ao ambiente:",
+                "alternativas": ["Interno", "Externo", "Operacional", "Financeiro"],
+                "correta": 1,
+                "explicacao": "Oportunidades e ameaças vêm do ambiente externo."
+              },
+              {
+                "enunciado": "Assinale a INCORRETA sobre juros simples.",
+                "alternativas": [
+                  "J = C · i · n",
+                  "M = C + J",
+                  "Os juros incidem sobre o montante acumulado de cada período",
+                  "Taxa e prazo devem estar na mesma unidade"
+                ],
+                "correta": 2,
+                "explicacao": "Juros sobre o montante acumulado é característica dos juros compostos."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "titulo": "Reta final",
+        "blocos": [
+          {
+            "titulo": "Revisão de memória",
+            "tipo": "revisao",
+            "duracao_min": 40,
+            "tags": ["iPad"],
+            "saber": "Revise as tabelas e mapas que você desenhou. Foque em **autor + ano + ideia-chave**.",
+            "atividade": "Sem consultar, refaça de memória a tabela Taylor × Fayol × Mayo e a pirâmide de planejamento. Depois confira."
+          },
+          {
+            "titulo": "Simulado misto",
+            "tipo": "simulado",
+            "duracao_min": 30,
+            "tags": ["Praticar"],
+            "saber": "Todas as questões da matéria, embaralhadas.",
+            "atividade": "Anote no iPad as questões que errou e o porquê."
+          },
+          {
+            "titulo": "Revisão relâmpago (véspera)",
+            "tipo": "vespera",
+            "duracao_min": 20,
+            "tags": ["Ler"],
+            "saber": "- Taylor → **tarefa**; Fayol → **estrutura**; Mayo → **pessoas**.\n- **J = C · i · n**.\n- SWOT: interno (F/F) × externo (O/A).",
+            "atividade": "Leia em voz alta e durma cedo."
+          }
+        ]
+      }
+    ]
+  }
+}
