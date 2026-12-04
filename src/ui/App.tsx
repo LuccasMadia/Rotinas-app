@@ -1,4 +1,6 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import type { ComponentType, ReactNode } from 'react'
+import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom'
+import RequireAuth from './RequireAuth'
 import Inicio from './pages/Inicio'
 import Trilhas from './pages/Trilhas'
 import Trilha from './pages/Trilha'
@@ -6,15 +8,19 @@ import Importar from './pages/Importar'
 import Progresso from './pages/Progresso'
 import Login from './pages/Login'
 
-export function AppRoutes() {
+type Guard = ComponentType<{ children: ReactNode }>
+
+export function AppRoutes({ Guard = RequireAuth }: { Guard?: Guard }) {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
-      <Route path="/" element={<Inicio />} />
-      <Route path="/trilhas" element={<Trilhas />} />
-      <Route path="/trilhas/:id" element={<Trilha />} />
-      <Route path="/importar" element={<Importar />} />
-      <Route path="/progresso" element={<Progresso />} />
+      <Route element={<Guard><Outlet /></Guard>}>
+        <Route path="/" element={<Inicio />} />
+        <Route path="/trilhas" element={<Trilhas />} />
+        <Route path="/trilhas/:id" element={<Trilha />} />
+        <Route path="/importar" element={<Importar />} />
+        <Route path="/progresso" element={<Progresso />} />
+      </Route>
     </Routes>
   )
 }
