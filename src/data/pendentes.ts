@@ -28,3 +28,20 @@ export function aplicarPendentes(dados: Dados, acoes: Acao[]): Dados {
   }
   return { trilhas, conclusoes }
 }
+
+/**
+ * Carrega do servidor e aplica as pendências da fila. Sem conexão, usa os dados anteriores
+ * (cache persistido) com as pendências, para nada feito offline "sumir" ao recarregar.
+ */
+export async function carregarComPendentes(
+  carregar: () => Promise<Dados>, pendentes: () => Promise<Acao[]>, anterior: Dados | undefined,
+): Promise<Dados> {
+  let base: Dados
+  try {
+    base = await carregar()
+  } catch (e) {
+    if (!anterior) throw e
+    base = anterior
+  }
+  return aplicarPendentes(base, await pendentes())
+}

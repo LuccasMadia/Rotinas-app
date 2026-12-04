@@ -2,8 +2,8 @@ import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-quer
 import { useCallback } from 'react'
 import type { ImportV1 } from '../domain/importacao'
 import { fila, type Acao } from './filaOffline'
-import { aplicarPendentes, type Dados } from './pendentes'
-import { carregarTudo, executarAcao, importarTrilha } from './repo'
+import { aplicarPendentes, carregarComPendentes, type Dados } from './pendentes'
+import { carregarTudo, executarAcao, importarTrilha, sessaoValida } from './repo'
 
 export { aplicarPendentes } from './pendentes'
 
@@ -11,9 +11,10 @@ const CHAVE = ['dados'] as const
 const VAZIO: Dados = { trilhas: [], conclusoes: [] }
 
 export function useDados(): Dados & { carregando: boolean; erro: boolean } {
+  const qc = useQueryClient()
   const q = useQuery({
     queryKey: CHAVE,
-    queryFn: async () => aplicarPendentes(await carregarTudo(), await fila.pendentes()),
+    queryFn: () => carregarComPendentes(carregarTudo, () => fila.pendentes(), qc.getQueryData<Dados>(CHAVE)),
     staleTime: 30_000,
     networkMode: 'offlineFirst',
   })
@@ -22,6 +23,7 @@ export function useDados(): Dados & { carregando: boolean; erro: boolean } {
 
 /** Envia a fila; se algo foi enviado, recarrega do servidor. */
 export async function sincronizar(qc: QueryClient): Promise<void> {
+  if ((await fila.pendentes()).length === 0 || !(await sessaoValida())) return
   const r = await fila.processar(executarAcao)
   if (r.enviadas > 0 && r.restantes === 0) await qc.invalidateQueries({ queryKey: CHAVE })
 }

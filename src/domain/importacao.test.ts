@@ -64,3 +64,17 @@ describe('prompt fixo', () => {
     expect(r.ok ? [] : r.erros).toEqual([])
   })
 })
+
+describe('cercas de código dentro do Markdown', () => {
+  const comCodigo = () => {
+    const d = JSON.parse(exemplo)
+    d.trilha.unidades[1].blocos[1].exercicios = 'Rode:\n```python\nprint(1)\n```\nPronto.'
+    return JSON.stringify(d, null, 2)
+  }
+  it('aceita JSON cru com ``` dentro de um campo', () => {
+    expect(parseImport(comCodigo()).ok).toBe(true)
+  })
+  it('aceita o mesmo JSON envolto em cerca ```json', () => {
+    expect(parseImport('Segue:\n```json\n' + comCodigo() + '\n```\nAbraço').ok).toBe(true)
+  })
+})

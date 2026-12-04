@@ -64,17 +64,15 @@ const schema = z.object({
   }),
 })
 
-/** Tira cercas ``` e texto em volta, deixando só o objeto JSON. */
-function extrairJson(bruto: string): string {
-  let s = bruto.trim()
-  const cerca = s.match(/```(?:json)?\s*([\s\S]*?)```/i)
-  if (cerca) s = cerca[1].trim()
+/** Candidatos a JSON, do mais literal ao mais tolerante (texto do chat com cercas/frases em volta). */
+function candidatosJson(bruto: string): string[] {
+  const s = bruto.trim()
+  const lista = [s]
   const ini = s.indexOf('{')
   const fim = s.lastIndexOf('}')
-  if (ini > 0 || (fim >= 0 && fim < s.length - 1)) {
-    if (ini >= 0 && fim > ini) s = s.slice(ini, fim + 1)
-  }
-  return s
+  // cobre cercas ```json e frases em volta sem olhar para ``` dentro dos campos Markdown
+  if (ini >= 0 && fim > ini) lista.push(s.slice(ini, fim + 1))
+  return lista
 }
 
 function valorEm(raiz: unknown, caminho: PropertyKey[]): unknown {
@@ -108,11 +106,17 @@ function mensagem(issue: z.core.$ZodIssue, raiz: unknown): string {
 
 export function parseImport(entrada: string): { ok: true; dados: ImportV1 } | { ok: false; erros: string[] } {
   let bruto: unknown
-  try {
-    bruto = JSON.parse(extrairJson(entrada))
-  } catch {
-    return { ok: false, erros: ['O texto não é um JSON válido.'] }
+  let lido = false
+  for (const c of candidatosJson(entrada)) {
+    try {
+      bruto = JSON.parse(c)
+      lido = true
+      break
+    } catch {
+      // tenta o próximo candidato
+    }
   }
+  if (!lido) return { ok: false, erros: ['O texto não é um JSON válido.'] }
   const r = schema.safeParse(bruto)
   if (r.success) return { ok: true, dados: r.data as ImportV1 }
   return { ok: false, erros: [...new Set(r.error.issues.map((i) => mensagem(i, bruto)))] }

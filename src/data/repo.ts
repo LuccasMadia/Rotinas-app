@@ -42,7 +42,27 @@ function ok<T>(r: { data: T | null; error: { message: string } | null }): T {
 
 /** Erro devolvido pelo banco (não adianta tentar de novo) × falha de rede (tentar depois). */
 export function erroPermanente(e: { message: string; code?: string }): boolean {
-  return !!e.code && (/^[0-9A-Z]{5}$/.test(e.code) || e.code.startsWith('PGRST'))
+  if (!e.code) return false
+  // problemas de autenticação (JWT expirado/inválido, RLS sem usuário): tentar de novo depois do login renovar
+  if (['PGRST301', 'PGRST302', '42501'].includes(e.code)) return false
+  return /^[0-9A-Z]{5}$/.test(e.code) || e.code.startsWith('PGRST')
+}
+
+/** Só vale enviar a fila com uma sessão válida; sem ela o Supabase usaria a chave anônima. */
+export async function sessaoValida(): Promise<boolean> {
+  try {
+    const { data, error } = await supabase.auth.getSession()
+    const s = data.session
+    return !error && !!s && (s.expires_at ?? 0) * 1000 > Date.now()
+  } catch {
+    return false
+  }
+}
+
+/** Update que não afetou nenhuma linha não foi aplicado: falha para tentar de novo. */
+function okAtualizou(r: { data: unknown[] | null; error: { message: string; code?: string } | null }): void {
+  okAcao(r)
+  if (!r.error && (!r.data || r.data.length === 0)) throw new Error('Nenhuma linha atualizada')
 }
 
 /** Para ações da fila: erro permanente é descartado (com aviso no console) para não travar a fila. */
@@ -84,10 +104,10 @@ export async function executarAcao(a: Acao): Promise<void> {
       okAcao(await supabase.from('tentativas_quiz').insert({ bloco_id: a.blocoId, acertos: a.acertos, total: a.total, feito_em: a.feitoEm }))
       return
     case 'prazo':
-      okAcao(await supabase.from('trilhas').update({ prazo: a.prazo }).eq('id', a.trilhaId))
+      okAtualizou(await supabase.from('trilhas').update({ prazo: a.prazo }).eq('id', a.trilhaId).select('id'))
       return
     case 'arquivar':
-      okAcao(await supabase.from('trilhas').update({ arquivada: a.arquivada }).eq('id', a.trilhaId))
+      okAtualizou(await supabase.from('trilhas').update({ arquivada: a.arquivada }).eq('id', a.trilhaId).select('id'))
       return
   }
 }

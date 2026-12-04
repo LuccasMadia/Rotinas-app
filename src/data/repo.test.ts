@@ -33,3 +33,11 @@ describe('erroPermanente', () => {
     expect(erroPermanente({ message: 'Failed to fetch' })).toBe(false)
   })
 })
+
+describe('erros de autenticação não descartam ações', () => {
+  it('JWT expirado/inválido é tentado de novo', () => {
+    expect(erroPermanente({ message: 'JWT expired', code: 'PGRST301' })).toBe(false)
+    expect(erroPermanente({ message: 'JWT invalid', code: 'PGRST302' })).toBe(false)
+    expect(erroPermanente({ message: 'new row violates row-level security policy', code: '42501' })).toBe(false)
+  })
+})
