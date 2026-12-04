@@ -54,3 +54,13 @@ describe('parseImport', () => {
     expect(erros(JSON.stringify(d))).toContain('unidade 1, bloco 4: falta `quiz`')
   })
 })
+
+describe('prompt fixo', () => {
+  it('o exemplo de JSON dentro de docs/prompt-gerar-trilha.md é válido', () => {
+    const md = readFileSync('docs/prompt-gerar-trilha.md', 'utf8')
+    const bloco = md.match(/```json\n([\s\S]*?)```/)
+    expect(bloco).not.toBeNull()
+    const r = parseImport(bloco![1])
+    expect(r.ok ? [] : r.erros).toEqual([])
+  })
+})

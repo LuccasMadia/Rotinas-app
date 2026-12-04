@@ -6,6 +6,7 @@ import Inicio from './pages/Inicio'
 import Trilhas from './pages/Trilhas'
 import Trilha from './pages/Trilha'
 import Importar from './pages/Importar'
+import PromptGerar from './pages/PromptGerar'
 import Progresso from './pages/Progresso'
 import Login from './pages/Login'
 
@@ -20,6 +21,7 @@ export function AppRoutes({ Guard = RequireAuth }: { Guard?: Guard }) {
         <Route path="/trilhas" element={<Trilhas />} />
         <Route path="/trilhas/:id" element={<Trilha />} />
         <Route path="/importar" element={<Importar />} />
+        <Route path="/importar/prompt" element={<PromptGerar />} />
         <Route path="/progresso" element={<Progresso />} />
       </Route>
     </Routes>
