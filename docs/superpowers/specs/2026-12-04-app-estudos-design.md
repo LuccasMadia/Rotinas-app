@@ -154,13 +154,11 @@ volta a estudar rápido depois de dias parado, e chega nas provas com a trilha f
 - Validação com schema (zod). Erros mostrados em português, apontando o caminho do campo
   (ex.: "unidade 2, bloco 3: falta `saber`").
 - Pré-visualização antes de confirmar (n.º de unidades, blocos, horas totais).
-- **Importação em partes** *(decisão do Claude)*: uma resposta do chat pode não caber a
-  matéria inteira. O prompt fixo pede **uma unidade por resposta** ("continue" gera a
-  próxima). A tela de importação permite: criar trilha nova (primeira parte, com os dados
-  da trilha) ou **adicionar unidades a uma trilha existente** (partes seguintes, só o array
-  `unidades`). O JSON aceita os dois formatos: `{versao, trilha:{…}}` ou
-  `{versao, unidades:[…]}`. Novas unidades entram no fim, mas antes da unidade "Reta final"
-  se ela já existir. Substituir/editar unidades já importadas fica fora da v1.
+- **Importação da matéria inteira de uma vez** (decisão do usuário): um JSON = uma trilha
+  completa, sempre criando uma trilha nova. Como a matéria inteira pode não caber numa
+  resposta de texto do chat, o prompt fixo pede que o Claude entregue o JSON **como arquivo
+  `.json` para baixar** (não colado na conversa); o app aceita tanto arquivo quanto texto
+  colado. Substituir/mesclar trilha existente fica fora da v1.
 
 O repositório inclui o **prompt fixo** (`docs/prompt-gerar-trilha.md`), derivado do
 prompt de teste do usuário (guardado na íntegra em `docs/prompt-teste-original.md`), trocando a saída "painel HTML" por "somente o JSON v1 acima",
