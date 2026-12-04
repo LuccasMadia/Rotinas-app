@@ -1,0 +1,29 @@
+import { readFileSync } from 'node:fs'
+import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+import { describe, expect, it, vi } from 'vitest'
+
+const importar = vi.hoisted(() => vi.fn())
+vi.mock('../../data/hooks', () => ({ useImportar: () => importar }))
+
+import Importar from './Importar'
+
+const exemplo = readFileSync('examples/trilha-exemplo.json', 'utf8')
+const colar = (texto: string) => fireEvent.change(screen.getByLabelText('Cole o JSON'), { target: { value: texto } })
+
+describe('Importar', () => {
+  it('mostra o erro de validação', () => {
+    render(<MemoryRouter><Importar /></MemoryRouter>)
+    colar('{oops')
+    expect(screen.getByText('O texto não é um JSON válido.')).toBeInTheDocument()
+  })
+  it('mostra a pré-visualização e importa', async () => {
+    importar.mockResolvedValue('nova-id')
+    render(<MemoryRouter><Importar /></MemoryRouter>)
+    colar(exemplo)
+    expect(screen.getByText(/3 unidades · 11 blocos · ≈ 5h45 de estudo/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Importar' }))
+    expect(importar).toHaveBeenCalledWith(JSON.parse(exemplo))
+  })
+})
