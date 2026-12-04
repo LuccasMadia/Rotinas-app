@@ -2,3 +2,15 @@
 @custom-variant dark (@media (prefers-color-scheme: dark));
 html { -webkit-tap-highlight-color: transparent; }
 body { @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased; }
+
+.md { @apply leading-relaxed; }
+.md p { @apply my-2; }
+.md ul { @apply my-2 list-disc pl-5; }
+.md ol { @apply my-2 list-decimal pl-5; }
+.md li { @apply my-1; }
+.md strong { @apply font-semibold text-slate-900 dark:text-white; }
+.md code { @apply rounded bg-slate-100 px-1 text-sm dark:bg-slate-800; }
+.md table { @apply my-2 w-full text-sm; }
+.md th, .md td { @apply border border-slate-200 px-2 py-1 text-left dark:border-slate-700; }
+.md h1, .md h2, .md h3 { @apply mt-3 font-semibold; }
+[data-linha="pendente"] { @apply bg-slate-200 dark:bg-slate-800; }
