@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+vi.mock('../data/hooks', () => ({ useDados: () => ({ trilhas: [], conclusoes: [], carregando: false, erro: false }) }))
 import { AppRoutes } from './App'
 
 const Livre = ({ children }: { children: ReactNode }) => <>{children}</>

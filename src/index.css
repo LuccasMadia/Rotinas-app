@@ -14,3 +14,14 @@ body { @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 a
 .md th, .md td { @apply border border-slate-200 px-2 py-1 text-left dark:border-slate-700; }
 .md h1, .md h2, .md h3 { @apply mt-3 font-semibold; }
 [data-linha="pendente"] { @apply bg-slate-200 dark:bg-slate-800; }
+
+:root {
+  --frente-faculdade: #257de0; --frente-kiwify: #f47230; --frente-ingles: #00b894; --frente-outro: #f2a600;
+  --heat-0: #e2e8f0; --heat-1: #84b9f3; --heat-2: #338ced; --heat-3: #1b64be;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --frente-faculdade: #338ced; --frente-kiwify: #e76624; --frente-ingles: #00a888; --frente-outro: #d28e05;
+    --heat-0: #1e293b; --heat-1: #1757ac; --heat-2: #338ced; --heat-3: #84b9f3;
+  }
+}
