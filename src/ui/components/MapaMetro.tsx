@@ -1,5 +1,6 @@
 import type { Trilha } from '../../domain/types'
 import BlocoCard from './BlocoCard'
+import Markdown from './Markdown'
 
 export default function MapaMetro({ trilha, concluidoEm, abertos, proximoId, onToggle }: {
   trilha: Trilha; concluidoEm: Map<string, string>; abertos: Set<string>; proximoId: string | null
@@ -11,6 +12,12 @@ export default function MapaMetro({ trilha, concluidoEm, abertos, proximoId, onT
       {unidades.map((u) => (
         <section key={u.id}>
           <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">{u.titulo}</h2>
+          {u.resumo && (
+            <details className="mb-3 rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
+              <summary className="min-h-11 cursor-pointer py-2 font-medium">Resumo da unidade</summary>
+              <div className="text-sm"><Markdown>{u.resumo}</Markdown></div>
+            </details>
+          )}
           <ol className="relative">
             {[...u.blocos].sort((a, b) => a.ordem - b.ordem).map((b, i, arr) => {
               const feito = concluidoEm.has(b.id)

@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { trilhaFake } from '../../test/fabrica'
@@ -31,14 +30,14 @@ describe('Início', () => {
     estado.trilhas = [trilhaFake({ id: 'a', unidades: [[30, 40, 15]] })]
     estado.conclusoes = [em('a-u0-b0', '2027-01-31')]
     renderizar()
-    expect(screen.getByText('Faz 3 dias — que tal um bloco curto pra voltar?')).toBeInTheDocument()
+    expect(screen.getByText('Faz 3 dias sem estudar — retome a trilha daqui:')).toBeInTheDocument()
   })
-  it('seletor de tempo muda a quantidade de blocos sugeridos', async () => {
-    estado.trilhas = [trilhaFake({ id: 'a', titulo: 'Gestão', unidades: [[40, 40, 40]] })]
+  it('sem seletor de tempo: mostra os próximos blocos da trilha', () => {
+    estado.trilhas = [trilhaFake({ id: 'a', titulo: 'Gestão', unidades: [[1, 1, 1, 1]] })]
     renderizar()
-    expect(screen.getAllByTestId('sugestao')).toHaveLength(1) // padrão 60 min
-    await userEvent.click(screen.getByRole('button', { name: '90+ min' }))
-    expect(screen.getAllByTestId('sugestao')).toHaveLength(2)
+    expect(screen.queryByText('Quanto tempo você tem?')).not.toBeInTheDocument()
+    expect(screen.getAllByTestId('sugestao')).toHaveLength(3)
+    expect(screen.queryByText(/d+ min/)).not.toBeInTheDocument()
   })
   it('mostra prazos próximos com ritmo', () => {
     estado.trilhas = [trilhaFake({ id: 'a', titulo: 'Gestão de Pessoas', prazo: '2027-02-15', unidades: [Array(18).fill(40)] })]

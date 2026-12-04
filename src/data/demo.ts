@@ -10,16 +10,16 @@ import { supabaseConfigurado } from './supabase'
 export const modoDemo = !supabaseConfigurado || import.meta.env.VITE_MODO_DEMO === '1'
 
 const PALETA = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#a855f7']
-const CHAVE = 'estudos-demo-v1'
+const CHAVE = 'estudos-demo-v2'
 
 export function importParaTrilha(d: ImportV1, id: string, cor: string, agora: string): Trilha {
   return {
     id, titulo: d.trilha.titulo, frente: d.trilha.frente, prazo: d.trilha.prazo ?? null, cor, arquivada: false, criadaEm: agora,
     unidades: d.trilha.unidades.map((u, ui) => ({
-      id: `${id}-u${ui}`, trilhaId: id, ordem: ui, titulo: u.titulo,
+      id: `${id}-u${ui}`, trilhaId: id, ordem: ui, titulo: u.titulo, resumo: u.resumo ?? null,
       blocos: u.blocos.map((b, bi): Bloco => ({
         id: `${id}-u${ui}-b${bi}`, trilhaId: id, unidadeId: `${id}-u${ui}`, ordem: bi, titulo: b.titulo, tipo: b.tipo,
-        duracaoMin: b.duracao_min, tags: b.tags, saber: b.saber ?? '', atividade: b.atividade ?? '',
+        tags: b.tags, saber: b.saber ?? '', atividade: b.atividade ?? '',
         avisos: b.avisos ?? null, exercicios: b.exercicios ?? null, quiz: b.quiz ?? null,
       })),
     })),
@@ -33,13 +33,13 @@ const ingles: ImportV1 = {
     unidades: [{
       titulo: 'Módulo 1 — Lendo documentação',
       blocos: [
-        { titulo: 'Vocabulário de erros e logs', tipo: 'conteudo', duracao_min: 30, tags: ['Ler', 'iPad'],
+        { titulo: 'Vocabulário de erros e logs', tipo: 'conteudo', tags: ['Ler', 'iPad'],
           saber: '- **warning** × **error** × **fatal**\n- **deprecated**: ainda funciona, mas vai sair\n- **throw / catch**: lançar e tratar exceções',
           atividade: 'Monte um **vocabulário ilustrado** com 10 palavras de mensagens de erro que você já viu.' },
-        { titulo: 'Lendo um README', tipo: 'conteudo', duracao_min: 35, tags: ['Ler', 'Praticar'],
+        { titulo: 'Lendo um README', tipo: 'conteudo', tags: ['Ler', 'Praticar'],
           saber: '- Seções comuns: **Getting started**, **Usage**, **Contributing**\n- Verbos no imperativo: *install*, *run*, *set*',
           atividade: 'Escolha um README no GitHub e traduza só a seção **Getting started**, em voz alta.' },
-        { titulo: 'Quiz — Módulo 1', tipo: 'quiz', duracao_min: 10, tags: ['Praticar'],
+        { titulo: 'Quiz — Módulo 1', tipo: 'quiz', tags: ['Praticar'],
           quiz: [
             { enunciado: 'O que significa uma função **deprecated**?', alternativas: ['Não existe mais', 'Funciona, mas será removida', 'Está com bug', 'É experimental'], correta: 1, explicacao: 'Deprecated = ainda funciona, mas não deve ser usada em código novo.' },
             { enunciado: 'Em "Run `npm install` to set up", *set up* significa:', alternativas: ['desligar', 'configurar/preparar', 'apagar', 'publicar'], correta: 1, explicacao: '*Set up* é preparar ou configurar o ambiente.' },

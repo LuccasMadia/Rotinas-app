@@ -2,14 +2,14 @@ import { diaSP, diffDias } from './datas'
 import { calcularRitmo, type RitmoTrilha } from './ritmo'
 import { blocosEmOrdem, type Bloco, type Conclusao, type Dia, type Trilha } from './types'
 
-export type Minutos = 30 | 60 | 90
 export interface Recomendacao { modo: 'apertado' | 'folgado'; ranking: Trilha[]; sugestao: Bloco[] }
 
 const LIMITE_APERTADO = 0.5
+const TAMANHO_SUGESTAO = 3
 
 interface Candidata { t: Trilha; r: RitmoTrilha; parado: number; comPrazo: boolean }
 
-export function recomendar(trilhas: Trilha[], c: Conclusao[], hoje: Dia, minutos: Minutos): Recomendacao {
+export function recomendar(trilhas: Trilha[], c: Conclusao[], hoje: Dia): Recomendacao {
   const concluidos = new Set(c.map((x) => x.blocoId))
   const ultimaPorBloco = new Map(c.map((x) => [x.blocoId, diaSP(x.concluidoEm)]))
 
@@ -38,25 +38,13 @@ export function recomendar(trilhas: Trilha[], c: Conclusao[], hoje: Dia, minutos
     ordem = [...candidatas].sort(porParado)
   }
 
-  const sugestao: Bloco[] = []
-  let soma = 0
-  fora: for (const { t } of ordem) {
-    for (const b of blocosEmOrdem(t).filter((b) => !concluidos.has(b.id))) {
-      if (sugestao.length > 0 && soma + b.duracaoMin > minutos) break fora
-      sugestao.push(b)
-      soma += b.duracaoMin
-    }
-  }
+  // a trilha é o que importa: os próximos blocos, em ordem, da trilha do topo
+  const sugestao = blocosEmOrdem(ordem[0].t).filter((b) => !concluidos.has(b.id)).slice(0, TAMANHO_SUGESTAO)
 
   return { modo: apertado ? 'apertado' : 'folgado', ranking: ordem.map((x) => x.t), sugestao }
 }
 
-/** Bloco pendente mais curto (o primeiro na ordem em caso de empate). */
+/** Onde retomar: o próximo bloco pendente da trilha, na ordem. */
 export function blocoRetomada(t: Trilha, concluidos: Set<string>): Bloco | null {
-  let melhor: Bloco | null = null
-  for (const b of blocosEmOrdem(t)) {
-    if (concluidos.has(b.id)) continue
-    if (!melhor || b.duracaoMin < melhor.duracaoMin) melhor = b
-  }
-  return melhor
+  return blocosEmOrdem(t).find((b) => !concluidos.has(b.id)) ?? null
 }

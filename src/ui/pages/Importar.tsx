@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useImportar } from '../../data/hooks'
-import { formatarMinutos, plural } from '../../domain/formatos'
+import { plural } from '../../domain/formatos'
 import { parseImport, resumoImport } from '../../domain/importacao'
+import CopiarPrompts from '../components/CopiarPrompts'
 import { botao, botaoSec, card, sutil, titulo } from '../estilo'
 
 function useOnline() {
@@ -46,9 +47,13 @@ export default function Importar() {
       <div>
         <h1 className={titulo}>Importar matéria</h1>
         <p className={sutil}>
-          Gere o JSON no chat do Claude com o prompt fixo e traga aqui. <Link className="text-indigo-600 underline" to="/importar/prompt">Como gerar o JSON</Link>
+          Antes de enviar um conteúdo ao Claude, copie o prompt padrão. <Link className="text-indigo-600 underline" to="/importar/prompt">Ver os prompts completos</Link>
         </p>
       </div>
+      <section className={card}>
+        <h2 className="mb-2 font-semibold">Prompts para o Claude</h2>
+        <CopiarPrompts />
+      </section>
       <label className={`${botaoSec} cursor-pointer self-start`}>
         Escolher arquivo .json
         <input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => lerArquivo(e.target.files?.[0])} />
@@ -72,7 +77,7 @@ export default function Importar() {
           <div className={card}>
             <p className="text-lg font-semibold">{resultado.dados.trilha.titulo}</p>
             <p className={sutil}>
-              {plural(r.unidades, 'unidade', 'unidades')} · {plural(r.blocos, 'bloco', 'blocos')} · ≈ {formatarMinutos(r.minutosTotais)} de estudo
+              {plural(r.unidades, 'unidade', 'unidades')} · {plural(r.blocos, 'bloco', 'blocos')}
             </p>
             <button className={`${botao} mt-4 w-full`} disabled={!online || enviando} onClick={confirmar}>
               {enviando ? 'Importando…' : 'Importar'}

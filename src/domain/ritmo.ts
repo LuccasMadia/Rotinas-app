@@ -3,7 +3,7 @@ import { blocosEmOrdem, type Bloco, type Dia, type Trilha } from './types'
 
 export type EstadoTrilha = 'sem_prazo' | 'em_andamento' | 'prazo_passou' | 'concluida'
 export interface RitmoTrilha {
-  feitos: number; total: number; blocosRestantes: number; tempoRestanteMin: number
+  feitos: number; total: number; blocosRestantes: number
   diasRestantes: number | null; ritmo: number | null; estado: EstadoTrilha; proximoBloco: Bloco | null
 }
 
@@ -14,7 +14,6 @@ export function calcularRitmo(t: Trilha, concluidos: Set<string>, hoje: Dia): Ri
     feitos: blocos.length - pendentes.length,
     total: blocos.length,
     blocosRestantes: pendentes.length,
-    tempoRestanteMin: pendentes.reduce((s, b) => s + b.duracaoMin, 0),
     proximoBloco: pendentes[0] ?? null,
   }
   if (pendentes.length === 0) {

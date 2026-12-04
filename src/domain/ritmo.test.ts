@@ -38,10 +38,9 @@ describe('calcularRitmo', () => {
     expect(r.ritmo).toBeNull()
     expect(r.diasRestantes).toBeNull()
   })
-  it('tempo restante e próximo bloco ignoram concluídos fora de ordem', () => {
+  it('próximo bloco ignoram concluídos fora de ordem', () => {
     const t = trilhaFake({ id: 't', unidades: [[40, 30], [20]] })
     const r = calcularRitmo(t, new Set(['t-u0-b0', 't-u1-b0']), '2027-01-01')
-    expect(r.tempoRestanteMin).toBe(30)
     expect(r.feitos).toBe(2)
     expect(r.blocosRestantes).toBe(1)
     expect(r.proximoBloco?.id).toBe('t-u0-b1')

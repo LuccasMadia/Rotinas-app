@@ -16,7 +16,8 @@ create table public.unidades (
   trilha_id uuid not null references public.trilhas on delete cascade,
   user_id uuid not null default auth.uid() references auth.users on delete cascade,
   ordem int not null,
-  titulo text not null
+  titulo text not null,
+  resumo text
 );
 
 create table public.blocos (
@@ -27,7 +28,6 @@ create table public.blocos (
   ordem int not null,
   titulo text not null,
   tipo text not null check (tipo in ('conteudo', 'quiz', 'revisao', 'simulado', 'vespera')),
-  duracao_min int not null check (duracao_min between 5 and 120),
   tags text[] not null default '{}',
   saber text not null default '',
   atividade text not null default '',
@@ -94,16 +94,16 @@ begin
 
   ui := 0;
   for u in select * from jsonb_array_elements(dados #> '{trilha,unidades}') loop
-    insert into public.unidades (trilha_id, ordem, titulo)
-    values (v_trilha, ui, u ->> 'titulo')
+    insert into public.unidades (trilha_id, ordem, titulo, resumo)
+    values (v_trilha, ui, u ->> 'titulo', u ->> 'resumo')
     returning id into v_unidade;
 
     bi := 0;
     for b in select * from jsonb_array_elements(u -> 'blocos') loop
-      insert into public.blocos (unidade_id, trilha_id, ordem, titulo, tipo, duracao_min, tags,
+      insert into public.blocos (unidade_id, trilha_id, ordem, titulo, tipo, tags,
                                  saber, atividade, avisos, exercicios, quiz)
       values (
-        v_unidade, v_trilha, bi, b ->> 'titulo', b ->> 'tipo', (b ->> 'duracao_min')::int,
+        v_unidade, v_trilha, bi, b ->> 'titulo', b ->> 'tipo',
         coalesce(array(select jsonb_array_elements_text(b -> 'tags')), '{}'),
         coalesce(b ->> 'saber', ''), coalesce(b ->> 'atividade', ''),
         b ->> 'avisos', b ->> 'exercicios', b -> 'quiz'

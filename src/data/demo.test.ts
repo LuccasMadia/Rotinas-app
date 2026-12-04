@@ -10,10 +10,10 @@ const imp: ImportV1 = {
     titulo: 'Teste', frente: 'kiwify', prazo: null,
     unidades: [
       { titulo: 'U1', blocos: [
-        { titulo: 'B1', tipo: 'conteudo', duracao_min: 30, tags: ['Ler'], saber: 's', atividade: 'a' },
-        { titulo: 'B2', tipo: 'quiz', duracao_min: 10, tags: ['Praticar'], quiz: [{ enunciado: 'e', alternativas: ['a', 'b', 'c', 'd'], correta: 1, explicacao: 'x' }] },
+        { titulo: 'B1', tipo: 'conteudo', tags: ['Ler'], saber: 's', atividade: 'a' },
+        { titulo: 'B2', tipo: 'quiz', tags: ['Praticar'], quiz: [{ enunciado: 'e', alternativas: ['a', 'b', 'c', 'd'], correta: 1, explicacao: 'x' }] },
       ] },
-      { titulo: 'U2', blocos: [{ titulo: 'B3', tipo: 'conteudo', duracao_min: 40, tags: [], saber: 's', atividade: 'a' }] },
+      { titulo: 'U2', blocos: [{ titulo: 'B3', tipo: 'conteudo', tags: [], saber: 's', atividade: 'a' }] },
     ],
   },
 }
@@ -30,8 +30,8 @@ describe('importParaTrilha', () => {
   it('converte o JSON importado em trilha com ids estáveis e campos opcionais nulos', () => {
     const t = importParaTrilha(imp, 'x', '#0ea5e9', '2026-12-04T12:00:00Z')
     expect(t).toMatchObject({ id: 'x', titulo: 'Teste', frente: 'kiwify', prazo: null, cor: '#0ea5e9', arquivada: false })
-    expect(blocosEmOrdem(t).map((b) => [b.id, b.unidadeId, b.titulo, b.duracaoMin])).toEqual([
-      ['x-u0-b0', 'x-u0', 'B1', 30], ['x-u0-b1', 'x-u0', 'B2', 10], ['x-u1-b0', 'x-u1', 'B3', 40],
+    expect(blocosEmOrdem(t).map((b) => [b.id, b.unidadeId, b.titulo])).toEqual([
+      ['x-u0-b0', 'x-u0', 'B1'], ['x-u0-b1', 'x-u0', 'B2'], ['x-u1-b0', 'x-u1', 'B3'],
     ])
     const [b1, b2] = blocosEmOrdem(t)
     expect(b1).toMatchObject({ avisos: null, exercicios: null, quiz: null, saber: 's' })

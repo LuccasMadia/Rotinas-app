@@ -5,9 +5,9 @@ import type { Dados } from './pendentes'
 import { supabase } from './supabase'
 
 interface LinhaTrilha { id: string; titulo: string; frente: string; prazo: string | null; cor: string; arquivada: boolean; criada_em: string }
-interface LinhaUnidade { id: string; trilha_id: string; ordem: number; titulo: string }
+interface LinhaUnidade { id: string; trilha_id: string; ordem: number; titulo: string; resumo?: string | null }
 interface LinhaBloco {
-  id: string; unidade_id: string; trilha_id: string; ordem: number; titulo: string; tipo: string; duracao_min: number
+  id: string; unidade_id: string; trilha_id: string; ordem: number; titulo: string; tipo: string
   tags: string[]; saber: string; atividade: string; avisos: string | null; exercicios: string | null; quiz: Questao[] | null
 }
 
@@ -17,7 +17,7 @@ export function linhasParaTrilhas(trilhas: LinhaTrilha[], unidades: LinhaUnidade
     const lista = blocosPorUnidade.get(b.unidade_id) ?? []
     lista.push({
       id: b.id, trilhaId: b.trilha_id, unidadeId: b.unidade_id, ordem: b.ordem, titulo: b.titulo,
-      tipo: b.tipo as TipoBloco, duracaoMin: b.duracao_min, tags: (b.tags ?? []) as Tag[],
+      tipo: b.tipo as TipoBloco, tags: (b.tags ?? []) as Tag[],
       saber: b.saber ?? '', atividade: b.atividade ?? '', avisos: b.avisos, exercicios: b.exercicios, quiz: b.quiz,
     })
     blocosPorUnidade.set(b.unidade_id, lista)
@@ -29,7 +29,7 @@ export function linhasParaTrilhas(trilhas: LinhaTrilha[], unidades: LinhaUnidade
       .filter((u) => u.trilha_id === t.id)
       .sort((a, b) => a.ordem - b.ordem)
       .map((u) => ({
-        id: u.id, trilhaId: u.trilha_id, ordem: u.ordem, titulo: u.titulo,
+        id: u.id, trilhaId: u.trilha_id, ordem: u.ordem, titulo: u.titulo, resumo: u.resumo ?? null,
         blocos: (blocosPorUnidade.get(u.id) ?? []).sort((a, b) => a.ordem - b.ordem),
       })),
   }))

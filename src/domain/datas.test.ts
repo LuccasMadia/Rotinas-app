@@ -4,7 +4,7 @@ import { blocosEmOrdem } from './types'
 import type { Bloco, Trilha } from './types'
 
 const bloco = (id: string, ordem: number): Bloco => ({
-  id, trilhaId: 't', unidadeId: 'u', ordem, titulo: id, tipo: 'conteudo', duracaoMin: 30, tags: [],
+  id, trilhaId: 't', unidadeId: 'u', ordem, titulo: id, tipo: 'conteudo', tags: [],
   saber: '', atividade: '', avisos: null, exercicios: null, quiz: null,
 })
 
@@ -30,8 +30,8 @@ describe('datas', () => {
     const t: Trilha = {
       id: 't', titulo: 'T', frente: 'outro', prazo: null, cor: '#000', arquivada: false, criadaEm: '',
       unidades: [
-        { id: 'u2', trilhaId: 't', ordem: 1, titulo: 'U2', blocos: [bloco('c', 1), bloco('b', 0)] },
-        { id: 'u1', trilhaId: 't', ordem: 0, titulo: 'U1', blocos: [bloco('a', 0)] },
+        { id: 'u2', trilhaId: 't', ordem: 1, titulo: 'U2', resumo: null, blocos: [bloco('c', 1), bloco('b', 0)] },
+        { id: 'u1', trilhaId: 't', ordem: 0, titulo: 'U1', resumo: null, blocos: [bloco('a', 0)] },
       ],
     }
     expect(blocosEmOrdem(t).map((b) => b.id)).toEqual(['a', 'b', 'c'])

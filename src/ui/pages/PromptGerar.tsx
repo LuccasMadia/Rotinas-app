@@ -1,11 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import md from '../../../docs/prompt-gerar-trilha.md?raw'
-import { extrairPrompts } from '../../domain/prompts'
+import { prompts } from '../components/CopiarPrompts'
 import Markdown from '../components/Markdown'
 import { botao, card, sutil, titulo } from '../estilo'
-
-const prompts = extrairPrompts(md)
 
 export default function PromptGerar() {
   const [copiado, setCopiado] = useState<number | null>(null)
@@ -18,9 +15,9 @@ export default function PromptGerar() {
     <div className="flex flex-col gap-4">
       <div>
         <Link to="/importar" className="text-sm text-indigo-600">← Importar</Link>
-        <h1 className={titulo}>Como gerar o JSON</h1>
+        <h1 className={titulo}>Prompts para o Claude</h1>
         <p className={sutil}>
-          Copie o prompt, troque o que está entre colchetes, anexe os PDFs no chat do Claude e importe o arquivo .json que ele entregar.
+          Faculdade: envie o prompt 1 com os PDFs (resumo completo) e depois o prompt 2 na mesma conversa (trilha em .json). Curso sem PDF: use o prompt 3.
         </p>
       </div>
       {prompts.map((p, i) => (

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useAcao, useDados } from '../../data/hooks'
 import { hojeSP } from '../../domain/datas'
-import { formatarMinutos, NOME_FRENTE, plural } from '../../domain/formatos'
+import { NOME_FRENTE, plural } from '../../domain/formatos'
 import { calcularRitmo, formatarRitmo } from '../../domain/ritmo'
 import AnelProgresso from '../components/AnelProgresso'
 import MapaMetro from '../components/MapaMetro'
@@ -66,10 +66,9 @@ export default function Trilha() {
             {status && <p className={`mt-1 font-medium ${r.estado === 'prazo_passou' ? 'text-amber-600' : 'text-indigo-700 dark:text-indigo-300'}`}>{status}</p>}
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <Info rotulo="Blocos" valor={`${r.feitos}/${r.total}`} />
           <Info rotulo="Até a prova" valor={r.diasRestantes == null ? '—' : plural(r.diasRestantes, 'dia', 'dias')} />
-          <Info rotulo="Tempo restante" valor={formatarMinutos(r.tempoRestanteMin)} />
           <label className="flex flex-col">
             <span className="text-xs uppercase tracking-wide text-slate-500">Data da prova</span>
             <input type="date" value={trilha.prazo ?? ''} aria-label="Data da prova"

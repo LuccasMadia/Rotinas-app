@@ -6,11 +6,11 @@ export type Dia = string // 'YYYY-MM-DD'
 export interface Questao { enunciado: string; alternativas: string[]; correta: number; explicacao: string }
 export interface Bloco {
   id: string; trilhaId: string; unidadeId: string; ordem: number; titulo: string
-  tipo: TipoBloco; duracaoMin: number; tags: Tag[]
+  tipo: TipoBloco; tags: Tag[]
   saber: string; atividade: string; avisos: string | null; exercicios: string | null
   quiz: Questao[] | null
 }
-export interface Unidade { id: string; trilhaId: string; ordem: number; titulo: string; blocos: Bloco[] }
+export interface Unidade { id: string; trilhaId: string; ordem: number; titulo: string; resumo: string | null; blocos: Bloco[] }
 export interface Trilha {
   id: string; titulo: string; frente: Frente; prazo: Dia | null; cor: string
   arquivada: boolean; criadaEm: string; unidades: Unidade[]

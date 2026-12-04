@@ -1,23 +1,12 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useDados } from '../../data/hooks'
 import { hojeSP } from '../../domain/datas'
-import { formatarMinutos, plural } from '../../domain/formatos'
-import { blocoRetomada, recomendar, type Minutos } from '../../domain/recomendacao'
+import { plural } from '../../domain/formatos'
+import { blocoRetomada, recomendar } from '../../domain/recomendacao'
 import { calcularRitmo, formatarRitmo } from '../../domain/ritmo'
 import { calcularSequencia } from '../../domain/sequencia'
 import type { Bloco, Trilha } from '../../domain/types'
 import { botao, card, sutil, titulo } from '../estilo'
-
-const OPCOES: { min: Minutos; rotulo: string }[] = [
-  { min: 30, rotulo: '30 min' }, { min: 60, rotulo: '60 min' }, { min: 90, rotulo: '90+ min' },
-]
-const CHAVE_MIN = 'estudos:minutos'
-
-function lerMinutos(): Minutos {
-  const v = Number(localStorage.getItem(CHAVE_MIN))
-  return v === 30 || v === 60 || v === 90 ? v : 60
-}
 
 function linkBloco(b: Bloco) {
   return `/trilhas/${b.trilhaId}?bloco=${b.id}`
@@ -29,7 +18,6 @@ function nomeUnidade(t: Trilha | undefined, b: Bloco) {
 
 export default function Inicio() {
   const { trilhas, conclusoes, carregando } = useDados()
-  const [minutos, setMinutos] = useState<Minutos>(lerMinutos)
   const hoje = hojeSP()
 
   if (carregando) return null
@@ -48,7 +36,7 @@ export default function Inicio() {
 
   const concluidos = new Set(conclusoes.map((c) => c.blocoId))
   const seq = calcularSequencia(conclusoes, hoje)
-  const rec = recomendar(trilhas, conclusoes, hoje, minutos)
+  const rec = recomendar(trilhas, conclusoes, hoje)
   const porId = new Map(trilhas.map((t) => [t.id, t]))
   const retomada = seq.precisaRetomada && rec.ranking[0] ? blocoRetomada(rec.ranking[0], concluidos) : null
   const prazos = trilhas
@@ -64,11 +52,6 @@ export default function Inicio() {
     .map((t) => ({ t, b: calcularRitmo(t, concluidos, hoje).proximoBloco }))
     .filter((x): x is { t: Trilha; b: Bloco } => !!x.b)
 
-  function escolher(m: Minutos) {
-    setMinutos(m)
-    localStorage.setItem(CHAVE_MIN, String(m))
-  }
-
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
@@ -78,9 +61,9 @@ export default function Inicio() {
 
       {retomada && (
         <div className={`${card} border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950`}>
-          <p className="font-semibold">Faz {seq.diasSemEstudar} dias — que tal um bloco curto pra voltar?</p>
+          <p className="font-semibold">Faz {seq.diasSemEstudar} dias sem estudar — retome a trilha daqui:</p>
           <Link to={linkBloco(retomada)} className="mt-2 inline-flex min-h-11 items-center gap-2 font-medium text-amber-900 underline dark:text-amber-200">
-            {retomada.titulo} · {formatarMinutos(retomada.duracaoMin)} →
+            {retomada.titulo} →
           </Link>
         </div>
       )}
@@ -101,21 +84,12 @@ export default function Inicio() {
       )}
 
       <div className={card}>
-        <p className="mb-2 text-sm font-medium">Quanto tempo você tem?</p>
-        <div className="grid grid-cols-3 gap-2" role="group" aria-label="Tempo disponível">
-          {OPCOES.map((o) => (
-            <button key={o.min} onClick={() => escolher(o.min)} aria-pressed={minutos === o.min}
-              className={`min-h-11 rounded-xl border-2 font-medium ${minutos === o.min
-                ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 dark:border-slate-700'}`}>
-              {o.rotulo}
-            </button>
-          ))}
-        </div>
+        <p className="text-sm font-medium">{rec.ranking[0] ? `Siga a trilha: ${rec.ranking[0].titulo}` : 'Sua trilha'}</p>
 
         {rec.sugestao.length === 0 ? (
-          <p className="mt-4 text-center font-medium">Tudo em dia! Nenhum bloco pendente.</p>
+          <p className="mt-2 text-center font-medium">Tudo em dia! Nenhum bloco pendente.</p>
         ) : (
-          <ol className="mt-4 flex flex-col gap-2">
+          <ol className="mt-3 flex flex-col gap-2">
             {rec.sugestao.map((b, i) => {
               const t = porId.get(b.trilhaId)
               return (
@@ -125,7 +99,6 @@ export default function Inicio() {
                   <div className="min-w-0 flex-1">
                     <p className={sutil}>{t?.titulo} · {nomeUnidade(t, b)}</p>
                     <p className="font-semibold">{b.titulo}</p>
-                    <p className={sutil}>{formatarMinutos(b.duracaoMin)}</p>
                   </div>
                   <Link to={linkBloco(b)} className={i === 0 ? botao : 'min-h-11 px-3 py-2 font-medium text-indigo-600'}>Abrir</Link>
                 </li>
@@ -142,7 +115,6 @@ export default function Inicio() {
             {outras.map(({ t, b }) => (
               <Link key={t.id} to={linkBloco(b)} className={`${card} flex min-h-11 items-center justify-between gap-2 py-3`}>
                 <span className="min-w-0 truncate"><span className="font-medium">{t.titulo}</span> · {b.titulo}</span>
-                <span className={sutil}>{formatarMinutos(b.duracaoMin)}</span>
               </Link>
             ))}
           </div>

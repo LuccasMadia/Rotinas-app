@@ -2,12 +2,12 @@ import { z } from 'zod'
 import type { Dia, Frente, Questao, Tag, TipoBloco } from './types'
 
 export interface BlocoImport {
-  titulo: string; tipo: TipoBloco; duracao_min: number; tags: Tag[]
+  titulo: string; tipo: TipoBloco; tags: Tag[]
   saber?: string; atividade?: string; avisos?: string; exercicios?: string; quiz?: Questao[]
 }
 export interface ImportV1 {
   versao: 1
-  trilha: { titulo: string; frente: Frente; prazo?: Dia | null; unidades: { titulo: string; blocos: BlocoImport[] }[] }
+  trilha: { titulo: string; frente: Frente; prazo?: Dia | null; unidades: { titulo: string; resumo?: string; blocos: BlocoImport[] }[] }
 }
 
 const texto = z.string().trim().min(1, 'vazio')
@@ -29,7 +29,6 @@ const bloco = z
   .object({
     titulo: texto,
     tipo: z.enum(['conteudo', 'quiz', 'revisao', 'simulado', 'vespera'], 'tipo desconhecido'),
-    duracao_min: z.number().int('deve ser inteiro').min(5, 'entre 5 e 120').max(120, 'entre 5 e 120'),
     tags: z.array(z.enum(['Ler', 'iPad', 'Praticar'], 'tag desconhecida (use Ler, iPad ou Praticar)')),
     saber: z.string().optional(),
     atividade: z.string().optional(),
@@ -59,7 +58,7 @@ const schema = z.object({
     frente: z.enum(['faculdade', 'kiwify', 'ingles', 'outro'], 'use faculdade, kiwify, ingles ou outro'),
     prazo: z.string().refine(diaValido, 'use o formato AAAA-MM-DD').nullable().optional(),
     unidades: z
-      .array(z.object({ titulo: texto, blocos: z.array(bloco).min(1, 'precisa de pelo menos 1 bloco') }))
+      .array(z.object({ titulo: texto, resumo: z.string().optional(), blocos: z.array(bloco).min(1, 'precisa de pelo menos 1 bloco') }))
       .min(1, 'precisa de pelo menos 1 unidade'),
   }),
 })
@@ -122,11 +121,9 @@ export function parseImport(entrada: string): { ok: true; dados: ImportV1 } | { 
   return { ok: false, erros: [...new Set(r.error.issues.map((i) => mensagem(i, bruto)))] }
 }
 
-export function resumoImport(d: ImportV1): { unidades: number; blocos: number; minutosTotais: number } {
-  const blocos = d.trilha.unidades.flatMap((u) => u.blocos)
+export function resumoImport(d: ImportV1): { unidades: number; blocos: number } {
   return {
     unidades: d.trilha.unidades.length,
-    blocos: blocos.length,
-    minutosTotais: blocos.reduce((s, b) => s + b.duracao_min, 0),
+    blocos: d.trilha.unidades.reduce((s, u) => s + u.blocos.length, 0),
   }
 }

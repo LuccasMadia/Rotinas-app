@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
 import { useAcao } from '../../data/hooks'
 import { diaSP } from '../../domain/datas'
-import { formatarDiaCurto, formatarMinutos } from '../../domain/formatos'
+import { formatarDiaCurto } from '../../domain/formatos'
 import { questoesDoBloco } from '../../domain/simulado'
 import type { Bloco, Trilha } from '../../domain/types'
 import { botao, botaoSec } from '../estilo'
@@ -34,7 +34,6 @@ export default function BlocoCard({ bloco, trilha, concluidoEm, aberto, onToggle
         <div className="flex-1">
           <p className={`font-semibold ${concluidoEm ? 'text-slate-500 line-through decoration-slate-400' : ''}`}>{bloco.titulo}</p>
           <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-            <span>{formatarMinutos(bloco.duracaoMin)}</span>
             {tipo && <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">{tipo}</span>}
             {bloco.tags.map((t) => <span key={t} className="rounded-full bg-slate-100 px-2 py-0.5 dark:bg-slate-800">{t}</span>)}
           </p>

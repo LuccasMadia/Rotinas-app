@@ -12,14 +12,14 @@ describe('linhasParaTrilhas', () => {
         { id: 'u1', trilha_id: 't1', ordem: 0, titulo: 'U1' },
       ],
       [
-        { id: 'b1', unidade_id: 'u1', trilha_id: 't1', ordem: 0, titulo: 'B', tipo: 'quiz', duracao_min: 10,
+        { id: 'b1', unidade_id: 'u1', trilha_id: 't1', ordem: 0, titulo: 'B', tipo: 'quiz',
           tags: ['Praticar'], saber: '', atividade: '', avisos: null, exercicios: null, quiz },
       ],
     )
     expect(t).toHaveLength(1)
     expect(t[0]).toMatchObject({ id: 't1', prazo: '2027-02-15', criadaEm: 'x' })
     expect(t[0].unidades.map((u) => u.id)).toEqual(['u1', 'u2'])
-    expect(t[0].unidades[0].blocos[0]).toMatchObject({ id: 'b1', unidadeId: 'u1', trilhaId: 't1', duracaoMin: 10, quiz })
+    expect(t[0].unidades[0].blocos[0]).toMatchObject({ id: 'b1', unidadeId: 'u1', trilhaId: 't1', quiz })
     expect(t[0].unidades[1].blocos).toEqual([])
   })
 })
