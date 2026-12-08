@@ -2,30 +2,55 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useDados } from '../../data/hooks'
 import { hojeSP } from '../../domain/datas'
-import { formatarDiaCurto, NOME_FRENTE } from '../../domain/formatos'
+import { formatarDiaCurto, NOME_FRENTE, plural } from '../../domain/formatos'
 import { calcularRitmo, formatarRitmo } from '../../domain/ritmo'
 import type { Trilha } from '../../domain/types'
 import AnelProgresso from '../components/AnelProgresso'
 import SeloPrazo from '../components/SeloPrazo'
-import { atraso, botao, card, chip, link, sutil, titulo } from '../estilo'
+import { atraso, botao, card, etiqueta, link, sutil, titulo } from '../estilo'
+
+const ICONE_FRENTE: Record<Trilha['frente'], string> = { faculdade: '🎓', kiwify: '💻', ingles: '🗣️', outro: '📌' }
 
 function CardTrilha({ t, concluidos, hoje, i }: { t: Trilha; concluidos: Set<string>; hoje: string; i: number }) {
   const r = calcularRitmo(t, concluidos, hoje)
-  const status =
-    r.estado === 'concluida' ? 'Concluída' :
-    r.estado === 'prazo_passou' ? null :
+  const concluida = r.estado === 'concluida'
+  const rodape =
+    concluida ? 'Trilha concluída' :
     r.estado === 'em_andamento' ? `Prova ${formatarDiaCurto(t.prazo!)} · ${formatarRitmo(r.ritmo!)}` :
-    'Sem prazo'
+    r.estado === 'prazo_passou' ? 'Atualize a data da prova' :
+    'Sem data de prova'
   return (
-    <Link to={`/trilhas/${t.id}`} style={atraso(i)} className={`${card} surgir group flex items-center gap-4 transition hover:-translate-y-1`}>
-      <AnelProgresso feitos={r.feitos} total={r.total} tamanho={64} />
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-serif text-lg font-semibold">{t.titulo}</p>
-        <p className={sutil}>{NOME_FRENTE[t.frente]} · {r.feitos}/{r.total} blocos</p>
-        <p className="mt-1.5 flex flex-wrap items-center gap-1.5">
-          {r.estado !== 'concluida' && <SeloPrazo dias={r.diasRestantes} passou={r.estado === 'prazo_passou'} />}
-          {status && <span className={`${chip} ${r.estado === 'concluida' ? 'bg-salvia-clara text-salvia' : 'border border-borda text-suave'}`}>{status}</span>}
-        </p>
+    <Link to={`/trilhas/${t.id}`} style={atraso(i)}
+      className={`${card} surgir group relative flex flex-col gap-4 overflow-hidden !p-0 transition hover:-translate-y-1`}>
+      {/* faixa com a cor da matéria */}
+      <span aria-hidden className="h-1.5 w-full" style={{ background: t.cor }} />
+
+      <div className="flex flex-col gap-4 px-5">
+        <div className="flex items-center justify-between gap-2">
+          <span className={`${etiqueta} flex items-center gap-1.5`}><span aria-hidden className="text-sm">{ICONE_FRENTE[t.frente]}</span>{NOME_FRENTE[t.frente]}</span>
+          {!concluida && <SeloPrazo dias={r.diasRestantes} passou={r.estado === 'prazo_passou'} />}
+        </div>
+
+        <h2 className="line-clamp-2 font-serif text-xl font-semibold leading-snug">{t.titulo}</h2>
+
+        <div className="flex items-center gap-4">
+          <AnelProgresso feitos={r.feitos} total={r.total} tamanho={68} />
+          <div className="min-w-0">
+            <p className="font-extrabold">{r.feitos} de {plural(r.total, 'bloco', 'blocos')}</p>
+            {concluida
+              ? <p className={`${sutil} flex items-center gap-1`}><span className="pulo inline-block" aria-hidden>🎉</span>Tudo feito!</p>
+              : r.proximoBloco && (
+                <p className={`${sutil} line-clamp-2`}>Próximo: <span className="font-semibold text-tinta">{r.proximoBloco.titulo}</span></p>
+              )}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-auto flex items-center justify-between gap-2 border-t border-borda px-5 py-3">
+        <span className={`text-sm font-semibold ${r.estado === 'prazo_passou' ? 'text-[var(--st-vermelho-texto)]' : 'text-suave'}`}>{rodape}</span>
+        <span className="flex items-center gap-1 text-sm font-extrabold text-terra-texto">
+          {concluida ? 'Revisar' : 'Continuar'} <span className="seta" aria-hidden>→</span>
+        </span>
       </div>
     </Link>
   )
@@ -63,7 +88,7 @@ export default function Trilhas() {
           <p>Nenhuma matéria ainda. <Link to="/importar" className={link}>Importe a primeira.</Link></p>
         </div>
       )}
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         {ativas.map((t, i) => <CardTrilha key={t.id} t={t} concluidos={concluidos} hoje={hoje} i={i} />)}
       </div>
       {arquivadas.length > 0 && (
