@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useDados } from '../../data/hooks'
 import { hojeSP } from '../../domain/datas'
 import { horaSP, plural, saudacao } from '../../domain/formatos'
+import { statusPrazo } from '../../domain/status'
 import { blocoRetomada, recomendar } from '../../domain/recomendacao'
 import { calcularRitmo, formatarRitmo } from '../../domain/ritmo'
 import { calcularSequencia } from '../../domain/sequencia'
@@ -82,7 +83,7 @@ export default function Inicio() {
 
       <section className={`${card} surgir`} style={atraso(2)}>
         <div className="flex items-center gap-4">
-          {topo && rTopo && <AnelProgresso feitos={rTopo.feitos} total={rTopo.total} tamanho={64} cor={topo.cor} />}
+          {topo && rTopo && <AnelProgresso feitos={rTopo.feitos} total={rTopo.total} tamanho={64} />}
           <div className="min-w-0">
             <p className={etiqueta}>Siga a trilha</p>
             <p className="font-serif text-xl font-semibold leading-snug">{topo ? topo.titulo : 'Sua trilha'}</p>
@@ -132,7 +133,10 @@ export default function Inicio() {
               <li key={t.id}>
                 <Link to={`/trilhas/${t.id}`} className={`${card} flex items-center gap-3 py-3 transition hover:-translate-y-0.5`}>
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-[3px] font-serif text-lg font-semibold"
-                    style={{ borderColor: t.cor }} aria-hidden>{r.diasRestantes}</span>
+                    data-status={statusPrazo(r.diasRestantes)} aria-hidden
+                    style={{ borderColor: `var(--st-${statusPrazo(r.diasRestantes)})`, background: `var(--st-${statusPrazo(r.diasRestantes)}-clara)`, color: `var(--st-${statusPrazo(r.diasRestantes)}-texto)` }}>
+                    {r.diasRestantes}
+                  </span>
                   <span className="min-w-0">{t.titulo} · {plural(r.diasRestantes!, 'dia', 'dias')} · {formatarRitmo(r.ritmo!)}</span>
                 </Link>
               </li>

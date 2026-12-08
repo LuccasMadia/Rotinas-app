@@ -13,6 +13,12 @@
   --erro: #b3261e; --erro-clara: #fbe3df;
   --sombra: 60 40 25;
 
+  /* status: progresso da matéria e proximidade da prova */
+  --st-verde: #3f8a4a; --st-verde-clara: #e1efdc; --st-verde-texto: #2f6b38;
+  --st-amarelo: #d4a10a; --st-amarelo-clara: #fbf0cc; --st-amarelo-texto: #7a5a00;
+  --st-laranja: #e07b2a; --st-laranja-clara: #fde5d1; --st-laranja-texto: #a04e10;
+  --st-vermelho: #c8372d; --st-vermelho-clara: #fbe0dc; --st-vermelho-texto: #a32a21;
+
   /* gráficos (validados para daltonismo: scripts/validate_palette do skill dataviz) */
   --frente-faculdade: #c4502f; --frente-kiwify: #2f7fc0; --frente-ingles: #dba81a; --frente-outro: #8a3f86;
   --heat-0: #efe5d8; --heat-1: #f3c2a6; --heat-2: #dd875f; --heat-3: #b4492c;
@@ -26,6 +32,10 @@
     --mel: #e5bd62; --mel-clara: #3a2f1a; --mel-borda: #5e4b22;
     --erro: #f2867d; --erro-clara: #45221e;
     --sombra: 0 0 0;
+    --st-verde: #7fc483; --st-verde-clara: #243a27; --st-verde-texto: #a3dba6;
+    --st-amarelo: #e6c04a; --st-amarelo-clara: #3a311a; --st-amarelo-texto: #f0d27a;
+    --st-laranja: #f0944f; --st-laranja-clara: #45301f; --st-laranja-texto: #f6b07e;
+    --st-vermelho: #f07468; --st-vermelho-clara: #47231f; --st-vermelho-texto: #f79a90;
     --frente-faculdade: #cc4f34; --frente-kiwify: #4aa0de; --frente-ingles: #bb9418; --frente-outro: #b65aa8;
     --heat-0: #3a302a; --heat-1: #6e3a2a; --heat-2: #b8573a; --heat-3: #f0a284;
   }

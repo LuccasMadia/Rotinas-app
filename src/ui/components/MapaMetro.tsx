@@ -3,9 +3,10 @@ import { atraso, etiqueta } from '../estilo'
 import BlocoCard from './BlocoCard'
 import Markdown from './Markdown'
 
-export default function MapaMetro({ trilha, concluidoEm, abertos, proximoId, onToggle }: {
-  trilha: Trilha; concluidoEm: Map<string, string>; abertos: Set<string>; proximoId: string | null
-  onToggle: (blocoId: string) => void
+/** `aberto` é a única parte aberta: o id de um bloco ou `resumo:<id da unidade>`. */
+export default function MapaMetro({ trilha, concluidoEm, aberto, proximoId, onToggle }: {
+  trilha: Trilha; concluidoEm: Map<string, string>; aberto: string | null; proximoId: string | null
+  onToggle: (chave: string) => void
 }) {
   const unidades = [...trilha.unidades].sort((a, b) => a.ordem - b.ordem)
   let n = 0
@@ -21,20 +22,21 @@ export default function MapaMetro({ trilha, concluidoEm, abertos, proximoId, onT
               <span className={etiqueta}>{feitos}/{blocos.length}</span>
             </div>
             {u.resumo && (
-              <details className="group mb-4 rounded-3xl border border-borda bg-cartao p-4">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-bold">
+              <div id={`resumo:${u.id}`} className="mb-4 scroll-mt-4 rounded-3xl border border-borda bg-cartao p-4">
+                <button type="button" aria-expanded={aberto === `resumo:${u.id}`} onClick={() => onToggle(`resumo:${u.id}`)}
+                  className="flex min-h-11 w-full items-center gap-2 text-left font-bold">
                   <span aria-hidden>📝</span>Resumo da unidade
-                  <span aria-hidden className="ml-auto text-suave transition-transform group-open:rotate-90">▸</span>
-                </summary>
-                <div className="text-sm"><Markdown>{u.resumo}</Markdown></div>
-              </details>
+                  <span aria-hidden className={`ml-auto text-suave transition-transform duration-300 ${aberto === `resumo:${u.id}` ? 'rotate-90' : ''}`}>▸</span>
+                </button>
+                {aberto === `resumo:${u.id}` && <div className="surgir text-sm"><Markdown>{u.resumo}</Markdown></div>}
+              </div>
             )}
             <ol className="relative">
               {blocos.map((b, i) => {
                 const feito = concluidoEm.has(b.id)
                 const proximo = b.id === proximoId
                 return (
-                  <li key={b.id} id={`bloco-${b.id}`} className="surgir relative flex gap-4 pb-4" style={atraso(Math.min(n++, 10))}>
+                  <li key={b.id} id={`bloco-${b.id}`} className="surgir relative flex scroll-mt-4 gap-4 pb-4" style={atraso(Math.min(n++, 10))}>
                     {i < blocos.length - 1 && (
                       <span aria-hidden className="absolute left-[13px] top-8 h-full w-1 rounded-full transition-colors duration-500"
                         style={{ background: feito ? trilha.cor : undefined }}
@@ -51,7 +53,7 @@ export default function MapaMetro({ trilha, concluidoEm, abertos, proximoId, onT
                       style={proximo ? { borderColor: trilha.cor } : undefined}>
                       {proximo && <p className={`${etiqueta} mb-1 !text-terra-texto`}>✨ Próximo</p>}
                       <BlocoCard bloco={b} trilha={trilha} concluidoEm={concluidoEm.get(b.id) ?? null}
-                        aberto={abertos.has(b.id)} onToggle={() => onToggle(b.id)} />
+                        aberto={aberto === b.id} onToggle={() => onToggle(b.id)} />
                     </div>
                   </li>
                 )
