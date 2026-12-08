@@ -4,25 +4,31 @@ import { extrairPrompts } from './prompts'
 
 describe('extrairPrompts', () => {
   const ps = extrairPrompts(readFileSync('docs/prompt-gerar-trilha.md', 'utf8'))
-  it('acha as três seções, com o resumo antes da trilha', () => {
-    expect(ps.map((p) => p.titulo)).toEqual([
-      '1. Resumo completo dos PDFs', '2. Montar a trilha a partir do resumo', '3. Curso sem PDF (Kiwify, inglês)',
-    ])
+  const [faculdade, curso] = ps
+
+  it('acha as duas seções: faculdade e curso online', () => {
+    expect(ps.map((p) => p.titulo)).toEqual(['1. Matéria da faculdade (PDFs)', '2. Curso online (Kiwify e outras plataformas)'])
   })
   it('texto para copiar sem marcadores de citação', () => {
     for (const p of ps) expect(p.texto).not.toMatch(/^> /m)
   })
-  it('o prompt do resumo pede a leitura completa dos PDFs, sem JSON', () => {
-    expect(ps[0].texto).toContain('Leia TODOS os PDFs')
-    expect(ps[0].texto).not.toContain('"versao"')
+  it('faculdade: um prompt só, sem nada para preencher, com resumo completo e o JSON', () => {
+    expect(faculdade.texto).not.toMatch(/\[[A-ZÇÃÕ ]{4,}/) // sem [COLCHETES] para trocar
+    expect(faculdade.texto).toContain('Leia TODOS os PDFs')
+    expect(faculdade.texto).toContain('nome da matéria')
+    expect(faculdade.texto).toContain('"resumo"')
+    expect(faculdade.texto).toContain('"versao": 1')
+    expect(faculdade.texto).toContain('"tipo": "portal"')
   })
-  it('o prompt da trilha traz o exemplo JSON com o resumo da unidade', () => {
-    expect(ps[1].texto).toContain('"versao": 1')
-    expect(ps[1].texto).toContain('"resumo"')
-    expect(ps[2].texto).toContain('[COLE AQUI A LISTA DE MÓDULOS E AULAS]')
+  it('curso: Claude lê a guia aberta no navegador, sem clicar em nada que mude o curso', () => {
+    expect(curso.texto).not.toMatch(/\[[A-ZÇÃÕ ]{4,}/)
+    expect(curso.texto).toMatch(/guia/)
+    expect(curso.texto).toMatch(/Não marque aulas como assistidas/)
+    expect(curso.texto).toContain('"versao": 1')
   })
-  it('nenhum prompt fala de tempo de estudo e todos pedem para não dar conselhos de rotina', () => {
+  it('anotações no iPad são sugestões, e nenhum prompt fala de tempo ou dá conselhos de rotina', () => {
     for (const p of ps) {
+      expect(p.texto).toMatch(/sugestão/i)
       expect(p.texto).not.toMatch(/duracao_min|horas|min\b|12x36|ritmo/i)
       expect(p.texto).toContain('Não dê conselhos sobre sono')
     }

@@ -1,14 +1,13 @@
 import { useState } from 'react'
 import md from '../../../docs/prompt-gerar-trilha.md?raw'
 import { extrairPrompts } from '../../domain/prompts'
-import { atraso, botao, botaoSec } from '../estilo'
+import { atraso, botao } from '../estilo'
 
 export const prompts = extrairPrompts(md)
 
 const DICAS = [
-  'Cole no chat do Claude, troque os [colchetes] e anexe os PDFs.',
-  'Envie na mesma conversa, depois do resumo. Baixe o .json e importe aqui.',
-  'Para cursos sem PDF: cole a lista de aulas no lugar indicado.',
+  'Cole no chat do Claude, anexe os PDFs da matéria e envie. Não precisa trocar nada.',
+  'Deixe a guia do curso aberta e envie para o Claude no Chrome.',
 ]
 
 /** Botões para copiar o prompt padrão de cada etapa antes de enviar o conteúdo ao Claude. */
@@ -28,7 +27,7 @@ export default function CopiarPrompts() {
             <p className="font-bold">{p.titulo.replace(/^\d+\.\s*/, '')}</p>
             {DICAS[i] && <p className="text-sm text-suave">{DICAS[i]}</p>}
           </div>
-          <button type="button" className={i < 2 ? botao : botaoSec} aria-label={`Copiar prompt: ${p.titulo}`} onClick={() => copiar(i)}>
+          <button type="button" className={botao} aria-label={`Copiar prompt: ${p.titulo}`} onClick={() => copiar(i)}>
             {copiado === i ? <span className="pulo inline-block">Copiado! ✓</span> : 'Copiar prompt'}
           </button>
         </li>

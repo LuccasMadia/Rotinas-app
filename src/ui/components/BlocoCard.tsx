@@ -53,7 +53,7 @@ export default function BlocoCard({ bloco, trilha, concluidoEm, aberto, onToggle
             <Secao titulo={portal ? 'Por que importa' : 'O que você precisa saber'} icone={portal ? '🏫' : '📖'}><Markdown>{bloco.saber}</Markdown></Secao>
           )}
           {bloco.atividade.trim() && (
-            <Secao titulo={portal ? 'O que fazer no portal' : 'Atividade no iPad'} icone={portal ? '📋' : '✏️'}><Markdown>{bloco.atividade}</Markdown></Secao>
+            <Secao titulo={portal ? 'O que fazer no portal' : 'Sugestão para o iPad'} icone={portal ? '📋' : '✏️'}><Markdown>{bloco.atividade}</Markdown></Secao>
           )}
           {bloco.exercicios && <Secao titulo="Exercícios" icone="🧮"><Markdown>{bloco.exercicios}</Markdown></Secao>}
           {questoes.length > 0 && (

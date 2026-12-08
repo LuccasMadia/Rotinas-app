@@ -17,7 +17,7 @@ export default function PromptGerar() {
         <Link to="/importar" className={`${sutil} font-bold hover:text-tinta`}>← Importar</Link>
         <h1 className={titulo}>Prompts para o Claude</h1>
         <p className={sutil}>
-          Faculdade: envie o prompt 1 com os PDFs (resumo completo) e depois o prompt 2 na mesma conversa (trilha em .json). Curso sem PDF: use o prompt 3.
+          Faculdade: copie o prompt 1, anexe os PDFs e envie; o Claude identifica a matéria, faz o resumo completo e a trilha em .json. Curso online: deixe a guia do curso aberta e envie o prompt 2 para o Claude no Chrome.
         </p>
       </div>
       {prompts.map((p, i) => (

@@ -24,6 +24,8 @@ export default function Importar() {
   const [texto, setTexto] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [falha, setFalha] = useState<string | null>(null)
+  // data da prova escolhida aqui; undefined = usar a do JSON (se houver)
+  const [prazo, setPrazo] = useState<string | undefined>(undefined)
   const resultado = useMemo(() => {
     if (!texto.trim()) return null
     const r = parseImport(texto)
@@ -32,14 +34,16 @@ export default function Importar() {
   }, [texto])
 
   async function lerArquivo(f: File | undefined) {
-    if (f) setTexto(await f.text())
+    if (f) { setTexto(await f.text()); setPrazo(undefined) }
   }
 
   async function confirmar() {
     if (!resultado?.ok) return
     setEnviando(true); setFalha(null)
     try {
-      const id = await importar(resultado.dados)
+      const d = resultado.dados
+      const final = prazo === undefined ? d : { ...d, trilha: { ...d.trilha, prazo: prazo || null } }
+      const id = await importar(final)
       navigate(`/trilhas/${id}`)
     } catch (e) {
       setFalha(`Não foi possível importar: ${(e as Error).message}`)
@@ -67,7 +71,7 @@ export default function Importar() {
       </label>
       <label className="flex flex-col gap-1">
         <span className="text-sm font-bold">Cole o JSON</span>
-        <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={10} spellCheck={false}
+        <textarea value={texto} onChange={(e) => { setTexto(e.target.value); setPrazo(undefined) }} rows={10} spellCheck={false}
           className="rounded-2xl border-2 border-borda bg-cartao p-3 font-mono text-sm transition focus:border-terra focus:outline-none" />
       </label>
 
@@ -86,6 +90,15 @@ export default function Importar() {
             <p className={sutil}>
               {plural(r.unidades, 'unidade', 'unidades')} · {plural(r.blocos, 'bloco', 'blocos')}
             </p>
+            {resultado.dados.trilha.frente === 'faculdade' && (
+              <label className="mt-3 flex flex-col gap-1">
+                <span className="text-sm font-bold">Data da prova (opcional)</span>
+                <input type="date" aria-label="Data da prova (opcional)"
+                  value={prazo ?? resultado.dados.trilha.prazo ?? ''} onChange={(e) => setPrazo(e.target.value)}
+                  className="min-h-11 rounded-2xl border-2 border-borda bg-papel px-3 font-semibold focus:border-terra focus:outline-none" />
+                <span className={sutil}>Dá para escolher ou mudar depois, na página da matéria.</span>
+              </label>
+            )}
             {resultado.adicionados > 0 && (
               <p className="mt-2 rounded-2xl bg-mel-clara px-3 py-2 text-sm font-semibold text-mel">
                 <span aria-hidden>🏫 </span>
