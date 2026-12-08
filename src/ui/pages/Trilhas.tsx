@@ -7,9 +7,8 @@ import { calcularRitmo, formatarRitmo } from '../../domain/ritmo'
 import type { Trilha } from '../../domain/types'
 import AnelProgresso from '../components/AnelProgresso'
 import SeloPrazo from '../components/SeloPrazo'
+import { ICONE_FRENTE } from '../frentes'
 import { atraso, botao, card, etiqueta, link, sutil, titulo } from '../estilo'
-
-const ICONE_FRENTE: Record<Trilha['frente'], string> = { faculdade: '🎓', kiwify: '💻', ingles: '🗣️', outro: '📌' }
 
 function CardTrilha({ t, concluidos, hoje, i }: { t: Trilha; concluidos: Set<string>; hoje: string; i: number }) {
   const r = calcularRitmo(t, concluidos, hoje)

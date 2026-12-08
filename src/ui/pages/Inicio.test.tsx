@@ -42,6 +42,8 @@ describe('Início', () => {
   it('mostra prazos próximos com ritmo', () => {
     estado.trilhas = [trilhaFake({ id: 'a', titulo: 'Gestão de Pessoas', prazo: '2027-02-15', unidades: [Array(18).fill(40)] })]
     renderizar()
-    expect(screen.getByText(/Gestão de Pessoas · 12 dias · ≈ 1,5 bloco\/dia/)).toBeInTheDocument()
+    const prazo = screen.getByRole('link', { name: /Gestão de Pessoas: prova em 12 dias/ })
+    expect(prazo).toHaveTextContent('≈ 1,5 bloco/dia')
+    expect(prazo.querySelector('[data-status]')).toHaveAttribute('data-status', 'amarelo')
   })
 })
