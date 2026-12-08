@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import md from '../../../docs/prompt-gerar-trilha.md?raw'
 import { extrairPrompts } from '../../domain/prompts'
-import { botao, botaoSec } from '../estilo'
+import { atraso, botao, botaoSec } from '../estilo'
 
 export const prompts = extrairPrompts(md)
 
@@ -22,13 +22,14 @@ export default function CopiarPrompts() {
   return (
     <ol className="flex flex-col gap-2">
       {prompts.map((p, i) => (
-        <li key={p.titulo} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+        <li key={p.titulo} style={atraso(i)} className="surgir flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-papel p-3">
+          <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-terra-clara font-extrabold text-terra-texto">{i + 1}</span>
           <div className="min-w-0 flex-1">
-            <p className="font-medium">{p.titulo}</p>
-            {DICAS[i] && <p className="text-sm text-slate-500">{DICAS[i]}</p>}
+            <p className="font-bold">{p.titulo.replace(/^\d+\.\s*/, '')}</p>
+            {DICAS[i] && <p className="text-sm text-suave">{DICAS[i]}</p>}
           </div>
           <button type="button" className={i < 2 ? botao : botaoSec} aria-label={`Copiar prompt: ${p.titulo}`} onClick={() => copiar(i)}>
-            {copiado === i ? 'Copiado!' : 'Copiar prompt'}
+            {copiado === i ? <span className="pulo inline-block">Copiado! ✓</span> : 'Copiar prompt'}
           </button>
         </li>
       ))}

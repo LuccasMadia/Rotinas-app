@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom'
 import { useDados } from '../../data/hooks'
 import { hojeSP } from '../../domain/datas'
-import { plural } from '../../domain/formatos'
+import { horaSP, plural, saudacao } from '../../domain/formatos'
 import { blocoRetomada, recomendar } from '../../domain/recomendacao'
 import { calcularRitmo, formatarRitmo } from '../../domain/ritmo'
 import { calcularSequencia } from '../../domain/sequencia'
 import type { Bloco, Trilha } from '../../domain/types'
-import { botao, card, sutil, titulo } from '../estilo'
+import AnelProgresso from '../components/AnelProgresso'
+import { atraso, botao, card, chip, etiqueta, sutil, titulo } from '../estilo'
 
 function linkBloco(b: Bloco) {
   return `/trilhas/${b.trilhaId}?bloco=${b.id}`
@@ -19,16 +20,18 @@ function nomeUnidade(t: Trilha | undefined, b: Bloco) {
 export default function Inicio() {
   const { trilhas, conclusoes, carregando } = useDados()
   const hoje = hojeSP()
+  const ola = saudacao(horaSP())
 
   if (carregando) return null
   if (trilhas.length === 0) {
     return (
-      <div className="flex flex-col gap-4">
-        <h1 className={titulo}>Estudar agora</h1>
-        <div className={`${card} text-center`}>
-          <p className="text-lg font-semibold">Importe sua primeira matéria</p>
-          <p className={`${sutil} mt-1`}>Gere a trilha no chat do Claude e traga o JSON para cá.</p>
-          <Link to="/importar" className={`${botao} mt-4`}>Importar matéria</Link>
+      <div className="flex flex-col gap-5">
+        <h1 className={titulo}>{ola}!</h1>
+        <div className={`${card} surgir flex flex-col items-center gap-2 py-10 text-center`}>
+          <span className="text-5xl" aria-hidden>📚</span>
+          <p className="font-serif text-xl font-semibold">Importe sua primeira matéria</p>
+          <p className={sutil}>Gere a trilha no chat do Claude e traga o JSON para cá.</p>
+          <Link to="/importar" className={`${botao} mt-3`}>Importar matéria</Link>
         </div>
       </div>
     )
@@ -38,7 +41,9 @@ export default function Inicio() {
   const seq = calcularSequencia(conclusoes, hoje)
   const rec = recomendar(trilhas, conclusoes, hoje)
   const porId = new Map(trilhas.map((t) => [t.id, t]))
-  const retomada = seq.precisaRetomada && rec.ranking[0] ? blocoRetomada(rec.ranking[0], concluidos) : null
+  const topo = rec.ranking[0]
+  const rTopo = topo ? calcularRitmo(topo, concluidos, hoje) : null
+  const retomada = seq.precisaRetomada && topo ? blocoRetomada(topo, concluidos) : null
   const prazos = trilhas
     .filter((t) => !t.arquivada && t.prazo)
     .map((t) => ({ t, r: calcularRitmo(t, concluidos, hoje) }))
@@ -53,72 +58,102 @@ export default function Inicio() {
     .filter((x): x is { t: Trilha; b: Bloco } => !!x.b)
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className={titulo}>Estudar agora</h1>
-        <p className="font-medium">{seq.sequencia > 0 ? `🔥 Sequência: ${plural(seq.sequencia, 'dia', 'dias')}` : 'Comece sua sequência hoje'}</p>
-      </div>
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className={etiqueta}>Estudar agora</p>
+          <h1 className={titulo}>{ola}!</h1>
+        </div>
+        <p className={`${chip} bg-terra-clara px-3.5 py-1.5 text-sm text-terra-texto`}>
+          {seq.sequencia > 0
+            ? <><span className="chama" aria-hidden>🔥</span> {plural(seq.sequencia, 'dia seguido', 'dias seguidos')}</>
+            : <><span aria-hidden>✨</span> Comece sua sequência hoje</>}
+        </p>
+      </header>
 
       {retomada && (
-        <div className={`${card} border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950`}>
-          <p className="font-semibold">Faz {seq.diasSemEstudar} dias sem estudar — retome a trilha daqui:</p>
-          <Link to={linkBloco(retomada)} className="mt-2 inline-flex min-h-11 items-center gap-2 font-medium text-amber-900 underline dark:text-amber-200">
-            {retomada.titulo} →
+        <div className="surgir rounded-3xl border-2 border-dashed border-mel-borda bg-mel-clara p-5 text-mel" style={atraso(1)}>
+          <p className="font-bold">Faz {seq.diasSemEstudar} dias sem estudar — retome a trilha daqui:</p>
+          <Link to={linkBloco(retomada)} className="group mt-2 inline-flex min-h-11 items-center gap-2 font-extrabold underline underline-offset-4">
+            {retomada.titulo} <span className="seta" aria-hidden>→</span>
           </Link>
         </div>
       )}
 
-      {prazos.length > 0 && (
-        <div className={card}>
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Prazos</p>
-          <ul className="flex flex-col gap-1">
-            {prazos.map(({ t, r }) => (
-              <li key={t.id}>
-                <Link to={`/trilhas/${t.id}`} className="hover:underline">
-                  {t.titulo} · {plural(r.diasRestantes!, 'dia', 'dias')} · {formatarRitmo(r.ritmo!)}
-                </Link>
-              </li>
-            ))}
-          </ul>
+      <section className={`${card} surgir`} style={atraso(2)}>
+        <div className="flex items-center gap-4">
+          {topo && rTopo && <AnelProgresso feitos={rTopo.feitos} total={rTopo.total} tamanho={64} cor={topo.cor} />}
+          <div className="min-w-0">
+            <p className={etiqueta}>Siga a trilha</p>
+            <p className="font-serif text-xl font-semibold leading-snug">{topo ? topo.titulo : 'Sua trilha'}</p>
+          </div>
         </div>
-      )}
-
-      <div className={card}>
-        <p className="text-sm font-medium">{rec.ranking[0] ? `Siga a trilha: ${rec.ranking[0].titulo}` : 'Sua trilha'}</p>
 
         {rec.sugestao.length === 0 ? (
-          <p className="mt-2 text-center font-medium">Tudo em dia! Nenhum bloco pendente.</p>
+          <p className="mt-4 text-center font-bold">
+            <span className="pulo mr-1 inline-block" aria-hidden>🎉</span><span>Tudo em dia! Nenhum bloco pendente.</span>
+          </p>
         ) : (
-          <ol className="mt-3 flex flex-col gap-2">
+          <ol className="relative mt-5 flex flex-col gap-1">
             {rec.sugestao.map((b, i) => {
               const t = porId.get(b.trilhaId)
+              const primeiro = i === 0
               return (
-                <li key={b.id} data-testid="sugestao"
-                  className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-800">
-                  <span className="h-10 w-1.5 shrink-0 rounded-full" style={{ background: t?.cor }} aria-hidden />
-                  <div className="min-w-0 flex-1">
-                    <p className={sutil}>{t?.titulo} · {nomeUnidade(t, b)}</p>
-                    <p className="font-semibold">{b.titulo}</p>
-                  </div>
-                  <Link to={linkBloco(b)} className={i === 0 ? botao : 'min-h-11 px-3 py-2 font-medium text-indigo-600'}>Abrir</Link>
+                <li key={b.id} data-testid="sugestao" className="surgir relative flex items-center gap-3" style={atraso(3 + i)}>
+                  {i < rec.sugestao.length - 1 && (
+                    <span aria-hidden className="absolute left-[13px] top-9 h-[calc(100%-1.25rem)] w-0.5 rounded bg-borda" />
+                  )}
+                  <span aria-hidden className={`relative z-10 grid h-7 w-7 shrink-0 place-items-center rounded-full border-[3px] text-xs font-extrabold ${
+                    primeiro ? 'brilho border-terra bg-terra text-sobre-terra' : 'border-borda bg-cartao text-suave'}`}>
+                    {i + 1}
+                  </span>
+                  <Link to={linkBloco(b)} className={`group flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-2xl px-3 py-2 transition ${
+                    primeiro ? 'bg-terra-clara' : 'hover:bg-papel'}`}>
+                    <div className="min-w-0 flex-1">
+                      <p className={`${sutil} truncate`}>{nomeUnidade(t, b)}</p>
+                      <p className="font-bold leading-snug">{b.titulo}</p>
+                    </div>
+                    {primeiro
+                      ? <span className={`${botao} pointer-events-none shrink-0`}>Abrir <span className="seta" aria-hidden>→</span></span>
+                      : <span className="seta shrink-0 text-suave" aria-hidden>→</span>}
+                  </Link>
                 </li>
               )
             })}
           </ol>
         )}
-      </div>
+      </section>
+
+      {prazos.length > 0 && (
+        <section className="surgir" style={atraso(6)}>
+          <p className={`${etiqueta} mb-2`}>Prazos</p>
+          <ul className="flex flex-col gap-2">
+            {prazos.map(({ t, r }) => (
+              <li key={t.id}>
+                <Link to={`/trilhas/${t.id}`} className={`${card} flex items-center gap-3 py-3 transition hover:-translate-y-0.5`}>
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-[3px] font-serif text-lg font-semibold"
+                    style={{ borderColor: t.cor }} aria-hidden>{r.diasRestantes}</span>
+                  <span className="min-w-0">{t.titulo} · {plural(r.diasRestantes!, 'dia', 'dias')} · {formatarRitmo(r.ritmo!)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {outras.length > 0 && (
-        <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Outras opções</p>
+        <section className="surgir" style={atraso(7)}>
+          <p className={`${etiqueta} mb-2`}>Outras trilhas</p>
           <div className="flex flex-col gap-2">
             {outras.map(({ t, b }) => (
-              <Link key={t.id} to={linkBloco(b)} className={`${card} flex min-h-11 items-center justify-between gap-2 py-3`}>
-                <span className="min-w-0 truncate"><span className="font-medium">{t.titulo}</span> · {b.titulo}</span>
+              <Link key={t.id} to={linkBloco(b)} className={`${card} group flex min-h-11 items-center gap-3 py-3 transition hover:-translate-y-0.5`}>
+                <span className="h-8 w-1.5 shrink-0 rounded-full" style={{ background: t.cor }} aria-hidden />
+                <span className="min-w-0 flex-1 truncate"><span className="font-bold">{t.titulo}</span> · {b.titulo}</span>
+                <span className="seta text-suave" aria-hidden>→</span>
               </Link>
             ))}
           </div>
-        </div>
+        </section>
       )}
     </div>
   )

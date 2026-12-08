@@ -1,27 +1,98 @@
 @import "tailwindcss";
+@import "@fontsource-variable/fraunces/soft.css";
+@import "@fontsource-variable/nunito";
 @custom-variant dark (@media (prefers-color-scheme: dark));
+
+/* Caderno quente: papel creme, terracota, verde-sálvia. No escuro, marrom-café. */
+:root {
+  --papel: #fbf6ee; --cartao: #fffdf8; --borda: #ece1d1; --pontos: #e8dccb;
+  --tinta: #3b2f28; --suave: #76665a;
+  --terra: #b9482b; --terra-texto: #a8401f; --sobre-terra: #fffaf3; --terra-clara: #f8e4d8;
+  --salvia: #4f7d57; --salvia-clara: #e2eedf;
+  --mel: #8a5d00; --mel-clara: #fbefd2; --mel-borda: #efd59a;
+  --erro: #b3261e; --erro-clara: #fbe3df;
+  --sombra: 60 40 25;
+
+  /* gráficos (validados para daltonismo: scripts/validate_palette do skill dataviz) */
+  --frente-faculdade: #c4502f; --frente-kiwify: #2f7fc0; --frente-ingles: #dba81a; --frente-outro: #8a3f86;
+  --heat-0: #efe5d8; --heat-1: #f3c2a6; --heat-2: #dd875f; --heat-3: #b4492c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papel: #1f1915; --cartao: #2b2420; --borda: #3e342d; --pontos: #2c241f;
+    --tinta: #f3e9dc; --suave: #b4a594;
+    --terra: #e27a55; --terra-texto: #f0936f; --sobre-terra: #23160f; --terra-clara: #4a2c21;
+    --salvia: #93c296; --salvia-clara: #263a2a;
+    --mel: #e5bd62; --mel-clara: #3a2f1a; --mel-borda: #5e4b22;
+    --erro: #f2867d; --erro-clara: #45221e;
+    --sombra: 0 0 0;
+    --frente-faculdade: #cc4f34; --frente-kiwify: #4aa0de; --frente-ingles: #bb9418; --frente-outro: #b65aa8;
+    --heat-0: #3a302a; --heat-1: #6e3a2a; --heat-2: #b8573a; --heat-3: #f0a284;
+  }
+}
+
+@theme inline {
+  --color-papel: var(--papel); --color-cartao: var(--cartao); --color-borda: var(--borda);
+  --color-tinta: var(--tinta); --color-suave: var(--suave);
+  --color-terra: var(--terra); --color-terra-texto: var(--terra-texto); --color-sobre-terra: var(--sobre-terra);
+  --color-terra-clara: var(--terra-clara);
+  --color-salvia: var(--salvia); --color-salvia-clara: var(--salvia-clara);
+  --color-mel: var(--mel); --color-mel-clara: var(--mel-clara); --color-mel-borda: var(--mel-borda);
+  --color-erro: var(--erro); --color-erro-clara: var(--erro-clara);
+  --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", Georgia, serif;
+}
+
 html { -webkit-tap-highlight-color: transparent; }
-body { @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased; }
+body {
+  @apply bg-papel font-sans text-tinta antialiased;
+  /* pontinhos de caderno */
+  background-image: radial-gradient(var(--pontos) 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+  background-attachment: fixed;
+}
+h1, h2, .font-serif { font-variation-settings: "SOFT" 100, "WONK" 0; }
+::selection { background: var(--terra-clara); }
+:focus-visible { outline: 3px solid var(--terra); outline-offset: 2px; border-radius: 12px; }
 
 .md { @apply leading-relaxed; }
 .md p { @apply my-2; }
 .md ul { @apply my-2 list-disc pl-5; }
 .md ol { @apply my-2 list-decimal pl-5; }
 .md li { @apply my-1; }
-.md strong { @apply font-semibold text-slate-900 dark:text-white; }
-.md code { @apply rounded bg-slate-100 px-1 text-sm dark:bg-slate-800; }
+.md li::marker { color: var(--terra); }
+.md strong { @apply font-bold text-tinta; }
+.md code { @apply rounded-md bg-terra-clara px-1.5 text-sm; }
+.md pre { @apply my-2 overflow-x-auto rounded-xl bg-terra-clara p-3 text-sm; }
+.md pre code { @apply bg-transparent p-0; }
 .md table { @apply my-2 w-full text-sm; }
-.md th, .md td { @apply border border-slate-200 px-2 py-1 text-left dark:border-slate-700; }
-.md h1, .md h2, .md h3 { @apply mt-3 font-semibold; }
-[data-linha="pendente"] { @apply bg-slate-200 dark:bg-slate-800; }
+.md th, .md td { @apply border border-borda px-2 py-1 text-left; }
+.md h1, .md h2, .md h3 { @apply mt-4 font-serif font-semibold; }
+.md h2 { @apply text-lg; }
+[data-linha="pendente"] { background: var(--borda); }
 
-:root {
-  --frente-faculdade: #257de0; --frente-kiwify: #f47230; --frente-ingles: #00b894; --frente-outro: #f2a600;
-  --heat-0: #e2e8f0; --heat-1: #84b9f3; --heat-2: #338ced; --heat-3: #1b64be;
+/* ---------- movimento ---------- */
+@keyframes surgir { from { opacity: 0; transform: translateY(10px) scale(.99); } to { opacity: 1; transform: none; } }
+.surgir { animation: surgir .5s cubic-bezier(.2, .7, .3, 1) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+
+@keyframes pulo { 0% { transform: scale(.4); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+.pulo { animation: pulo .45s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+
+@keyframes chama {
+  0%, 100% { transform: rotate(-4deg) scale(1); }
+  50% { transform: rotate(4deg) scale(1.12); }
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --frente-faculdade: #338ced; --frente-kiwify: #e76624; --frente-ingles: #00a888; --frente-outro: #d28e05;
-    --heat-0: #1e293b; --heat-1: #1757ac; --heat-2: #338ced; --heat-3: #84b9f3;
-  }
+.chama { display: inline-block; transform-origin: 50% 90%; animation: chama 1.8s ease-in-out infinite; }
+
+@keyframes encher { from { stroke-dashoffset: var(--circ); } }
+.encher { animation: encher 1s cubic-bezier(.3, .8, .3, 1) both; transition: stroke-dashoffset .6s ease; }
+
+@keyframes balanco { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+.group:hover .seta { animation: balanco .8s ease-in-out infinite; }
+
+@keyframes brilho { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--terra) 35%, transparent); } 50% { box-shadow: 0 0 0 8px transparent; } }
+.brilho { animation: brilho 2.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

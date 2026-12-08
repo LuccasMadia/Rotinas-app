@@ -1,4 +1,5 @@
 import type { Trilha } from '../../domain/types'
+import { atraso, etiqueta } from '../estilo'
 import BlocoCard from './BlocoCard'
 import Markdown from './Markdown'
 
@@ -7,46 +8,58 @@ export default function MapaMetro({ trilha, concluidoEm, abertos, proximoId, onT
   onToggle: (blocoId: string) => void
 }) {
   const unidades = [...trilha.unidades].sort((a, b) => a.ordem - b.ordem)
+  let n = 0
   return (
-    <div className="flex flex-col gap-6">
-      {unidades.map((u) => (
-        <section key={u.id}>
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">{u.titulo}</h2>
-          {u.resumo && (
-            <details className="mb-3 rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-              <summary className="min-h-11 cursor-pointer py-2 font-medium">Resumo da unidade</summary>
-              <div className="text-sm"><Markdown>{u.resumo}</Markdown></div>
-            </details>
-          )}
-          <ol className="relative">
-            {[...u.blocos].sort((a, b) => a.ordem - b.ordem).map((b, i, arr) => {
-              const feito = concluidoEm.has(b.id)
-              const proximo = b.id === proximoId
-              return (
-                <li key={b.id} id={`bloco-${b.id}`} className="relative flex gap-4 pb-4">
-                  {i < arr.length - 1 && (
-                    <span aria-hidden className="absolute left-[11px] top-7 h-full w-1 rounded"
-                      style={{ background: feito ? trilha.cor : undefined }}
-                      data-linha={feito ? 'feita' : 'pendente'} />
-                  )}
-                  <span aria-hidden
-                    className={`relative z-10 mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-4 text-[10px] font-bold text-white ${
-                      proximo ? 'ring-4 ring-indigo-200 dark:ring-indigo-900' : ''} ${feito ? '' : 'bg-white dark:bg-slate-950'}`}
-                    style={{ borderColor: feito || proximo ? trilha.cor : '#94a3b8', background: feito ? trilha.cor : undefined }}>
-                    {feito ? '✓' : ''}
-                  </span>
-                  <div className={`min-w-0 flex-1 rounded-2xl border bg-white p-3 dark:bg-slate-900 ${
-                    proximo ? 'border-indigo-400 shadow-md dark:border-indigo-600' : 'border-slate-200 dark:border-slate-800'}`}>
-                    {proximo && <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">Próximo</p>}
-                    <BlocoCard bloco={b} trilha={trilha} concluidoEm={concluidoEm.get(b.id) ?? null}
-                      aberto={abertos.has(b.id)} onToggle={() => onToggle(b.id)} />
-                  </div>
-                </li>
-              )
-            })}
-          </ol>
-        </section>
-      ))}
+    <div className="flex flex-col gap-8">
+      {unidades.map((u) => {
+        const blocos = [...u.blocos].sort((a, b) => a.ordem - b.ordem)
+        const feitos = blocos.filter((b) => concluidoEm.has(b.id)).length
+        return (
+          <section key={u.id}>
+            <div className="mb-3 flex items-baseline justify-between gap-3">
+              <h2 className="font-serif text-xl font-semibold">{u.titulo}</h2>
+              <span className={etiqueta}>{feitos}/{blocos.length}</span>
+            </div>
+            {u.resumo && (
+              <details className="group mb-4 rounded-3xl border border-borda bg-cartao p-4">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-bold">
+                  <span aria-hidden>📝</span>Resumo da unidade
+                  <span aria-hidden className="ml-auto text-suave transition-transform group-open:rotate-90">▸</span>
+                </summary>
+                <div className="text-sm"><Markdown>{u.resumo}</Markdown></div>
+              </details>
+            )}
+            <ol className="relative">
+              {blocos.map((b, i) => {
+                const feito = concluidoEm.has(b.id)
+                const proximo = b.id === proximoId
+                return (
+                  <li key={b.id} id={`bloco-${b.id}`} className="surgir relative flex gap-4 pb-4" style={atraso(Math.min(n++, 10))}>
+                    {i < blocos.length - 1 && (
+                      <span aria-hidden className="absolute left-[13px] top-8 h-full w-1 rounded-full transition-colors duration-500"
+                        style={{ background: feito ? trilha.cor : undefined }}
+                        data-linha={feito ? 'feita' : 'pendente'} />
+                    )}
+                    <span aria-hidden
+                      className={`relative z-10 mt-2 grid h-7 w-7 shrink-0 place-items-center rounded-full border-4 text-xs font-extrabold text-white transition-colors ${
+                        proximo ? 'brilho' : ''} ${feito ? 'pulo' : 'bg-cartao'}`}
+                      style={{ borderColor: feito || proximo ? trilha.cor : 'var(--borda)', background: feito ? trilha.cor : undefined }}>
+                      {feito ? '✓' : ''}
+                    </span>
+                    <div className={`min-w-0 flex-1 rounded-3xl border bg-cartao p-4 transition ${
+                      proximo ? 'border-2 shadow-[0_10px_30px_-12px_rgb(var(--sombra)/.35)]' : 'border-borda'}`}
+                      style={proximo ? { borderColor: trilha.cor } : undefined}>
+                      {proximo && <p className={`${etiqueta} mb-1 !text-terra-texto`}>✨ Próximo</p>}
+                      <BlocoCard bloco={b} trilha={trilha} concluidoEm={concluidoEm.get(b.id) ?? null}
+                        aberto={abertos.has(b.id)} onToggle={() => onToggle(b.id)} />
+                    </div>
+                  </li>
+                )
+              })}
+            </ol>
+          </section>
+        )
+      })}
     </div>
   )
 }

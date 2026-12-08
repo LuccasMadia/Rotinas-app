@@ -4,18 +4,19 @@ import { diaSP } from '../../domain/datas'
 import { formatarDiaCurto } from '../../domain/formatos'
 import { questoesDoBloco } from '../../domain/simulado'
 import type { Bloco, Trilha } from '../../domain/types'
-import { botao, botaoSec } from '../estilo'
+import { botao, botaoSec, chip, etiqueta } from '../estilo'
 import Markdown from './Markdown'
 import Quiz from './Quiz'
 
 const ROTULO_TIPO: Record<Bloco['tipo'], string | null> = {
   conteudo: null, quiz: 'Quiz', revisao: 'Revisão', simulado: 'Simulado', vespera: 'Véspera',
 }
+const ICONE_TAG: Record<string, string> = { Ler: '📖', iPad: '✏️', Praticar: '🎯' }
 
-function Secao({ titulo, children, alerta }: { titulo: string; children: ReactNode; alerta?: boolean }) {
+function Secao({ titulo, icone, children, alerta }: { titulo: string; icone: string; children: ReactNode; alerta?: boolean }) {
   return (
-    <section className={alerta ? 'rounded-xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950' : ''}>
-      <h3 className={`text-sm font-semibold uppercase tracking-wide ${alerta ? 'text-amber-800 dark:text-amber-300' : 'text-slate-500'}`}>{titulo}</h3>
+    <section className={alerta ? 'rounded-2xl border-2 border-dashed border-mel-borda bg-mel-clara p-4 text-mel' : 'rounded-2xl bg-papel p-4'}>
+      <h3 className={`${etiqueta} flex items-center gap-1.5 ${alerta ? '!text-mel' : ''}`}><span aria-hidden>{icone}</span>{titulo}</h3>
       {children}
     </section>
   )
@@ -32,36 +33,41 @@ export default function BlocoCard({ bloco, trilha, concluidoEm, aberto, onToggle
     <div>
       <button onClick={onToggle} aria-expanded={aberto} className="flex min-h-11 w-full items-start gap-2 text-left">
         <div className="flex-1">
-          <p className={`font-semibold ${concluidoEm ? 'text-slate-500 line-through decoration-slate-400' : ''}`}>{bloco.titulo}</p>
-          <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-            {tipo && <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">{tipo}</span>}
-            {bloco.tags.map((t) => <span key={t} className="rounded-full bg-slate-100 px-2 py-0.5 dark:bg-slate-800">{t}</span>)}
+          <p className={`font-bold leading-snug ${concluidoEm ? 'text-suave line-through decoration-2' : ''}`}>{bloco.titulo}</p>
+          <p className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            {tipo && <span className={`${chip} bg-terra-clara text-terra-texto`}>{tipo}</span>}
+            {bloco.tags.map((t) => (
+              <span key={t} className={`${chip} border border-borda text-suave`}><span aria-hidden>{ICONE_TAG[t]}</span>{t}</span>
+            ))}
           </p>
         </div>
-        <span aria-hidden className="text-slate-400">{aberto ? '▾' : '▸'}</span>
+        <span aria-hidden className={`mt-1 text-suave transition-transform duration-300 ${aberto ? 'rotate-90' : ''}`}>▸</span>
       </button>
 
       {aberto && (
-        <div className="mt-3 flex flex-col gap-4">
-          {bloco.avisos && <Secao titulo="Avisos" alerta><Markdown>{bloco.avisos}</Markdown></Secao>}
-          {bloco.saber.trim() && <Secao titulo="O que você precisa saber"><Markdown>{bloco.saber}</Markdown></Secao>}
-          {bloco.atividade.trim() && <Secao titulo="Atividade no iPad"><Markdown>{bloco.atividade}</Markdown></Secao>}
-          {bloco.exercicios && <Secao titulo="Exercícios"><Markdown>{bloco.exercicios}</Markdown></Secao>}
+        <div className="surgir mt-4 flex flex-col gap-3">
+          {bloco.avisos && <Secao titulo="Avisos" icone="⚠️" alerta><Markdown>{bloco.avisos}</Markdown></Secao>}
+          {bloco.saber.trim() && <Secao titulo="O que você precisa saber" icone="📖"><Markdown>{bloco.saber}</Markdown></Secao>}
+          {bloco.atividade.trim() && <Secao titulo="Atividade no iPad" icone="✏️"><Markdown>{bloco.atividade}</Markdown></Secao>}
+          {bloco.exercicios && <Secao titulo="Exercícios" icone="🧮"><Markdown>{bloco.exercicios}</Markdown></Secao>}
           {questoes.length > 0 && (
-            <Secao titulo={bloco.tipo === 'simulado' ? 'Simulado' : 'Quiz'}>
-              <div className="mt-2">
+            <Secao titulo={bloco.tipo === 'simulado' ? 'Simulado' : 'Quiz'} icone="🎯">
+              <div className="mt-3">
                 <Quiz questoes={questoes} onFinalizar={(acertos, total) =>
                   despachar({ tipo: 'tentativa', blocoId: bloco.id, acertos, total, feitoEm: new Date().toISOString() })} />
               </div>
             </Secao>
           )}
           {concluidoEm ? (
-            <div className="flex items-center gap-3">
-              <p className="font-medium text-emerald-700 dark:text-emerald-400">Concluído em {formatarDiaCurto(diaSP(concluidoEm))}</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="flex items-center gap-2 font-bold text-salvia">
+                <span className="pulo grid h-7 w-7 place-items-center rounded-full bg-salvia-clara" aria-hidden>✓</span>
+                <span>Concluído em {formatarDiaCurto(diaSP(concluidoEm))}</span>
+              </p>
               <button className={botaoSec} onClick={() => despachar({ tipo: 'desfazer', blocoId: bloco.id })}>Desfazer</button>
             </div>
           ) : (
-            <button className={botao}
+            <button className={`${botao} self-start`}
               onClick={() => despachar({ tipo: 'concluir', blocoId: bloco.id, concluidoEm: new Date().toISOString() })}>
               Marcar como concluído
             </button>

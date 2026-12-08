@@ -12,9 +12,9 @@ export default function AvisoDemo() {
     void qc.invalidateQueries({ queryKey: ['dados'] })
   }
   return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
-      <span><strong>Modo demonstração</strong> — sem banco de dados; tudo fica salvo só neste navegador.</span>
-      <button type="button" onClick={restaurar} className="min-h-9 rounded-lg px-2 font-medium underline">
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-dashed border-mel-borda bg-mel-clara px-4 py-2 text-sm text-mel">
+      <span><strong>Modo demonstração</strong> · sem banco de dados, tudo fica salvo só neste navegador.</span>
+      <button type="button" onClick={restaurar} className="min-h-9 rounded-full px-2 font-bold underline underline-offset-4">
         Restaurar exemplo
       </button>
     </div>

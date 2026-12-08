@@ -4,7 +4,7 @@ import { useImportar } from '../../data/hooks'
 import { plural } from '../../domain/formatos'
 import { parseImport, resumoImport } from '../../domain/importacao'
 import CopiarPrompts from '../components/CopiarPrompts'
-import { botao, botaoSec, card, sutil, titulo } from '../estilo'
+import { botao, botaoSec, card, etiqueta, link, sutil, titulo } from '../estilo'
 
 function useOnline() {
   const [online, setOnline] = useState(navigator.onLine)
@@ -45,13 +45,14 @@ export default function Importar() {
   return (
     <div className="flex flex-col gap-4">
       <div>
+        <p className={etiqueta}>Nova trilha</p>
         <h1 className={titulo}>Importar matéria</h1>
         <p className={sutil}>
-          Antes de enviar um conteúdo ao Claude, copie o prompt padrão. <Link className="text-indigo-600 underline" to="/importar/prompt">Ver os prompts completos</Link>
+          Antes de enviar um conteúdo ao Claude, copie o prompt padrão. <Link className={link} to="/importar/prompt">Ver os prompts completos</Link>
         </p>
       </div>
       <section className={card}>
-        <h2 className="mb-2 font-semibold">Prompts para o Claude</h2>
+        <h2 className="mb-3 font-serif text-xl font-semibold">Prompts para o Claude</h2>
         <CopiarPrompts />
       </section>
       <label className={`${botaoSec} cursor-pointer self-start`}>
@@ -59,14 +60,14 @@ export default function Importar() {
         <input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => lerArquivo(e.target.files?.[0])} />
       </label>
       <label className="flex flex-col gap-1">
-        <span className="text-sm font-medium">Cole o JSON</span>
+        <span className="text-sm font-bold">Cole o JSON</span>
         <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={10} spellCheck={false}
-          className="rounded-xl border border-slate-300 bg-white p-3 font-mono text-sm dark:border-slate-700 dark:bg-slate-900" />
+          className="rounded-2xl border-2 border-borda bg-cartao p-3 font-mono text-sm transition focus:border-terra focus:outline-none" />
       </label>
 
       {resultado && !resultado.ok && (
-        <div className={`${card} border-red-300 dark:border-red-900`} role="alert">
-          <p className="font-medium text-red-700 dark:text-red-400">Corrija antes de importar:</p>
+        <div className={`${card} surgir border-2 border-erro/40 bg-erro-clara`} role="alert">
+          <p className="font-bold text-erro">Corrija antes de importar:</p>
           <ul className="mt-2 list-disc pl-5 text-sm">{resultado.erros.map((e) => <li key={e}>{e}</li>)}</ul>
         </div>
       )}
@@ -74,8 +75,8 @@ export default function Importar() {
       {resultado?.ok && (() => {
         const r = resumoImport(resultado.dados)
         return (
-          <div className={card}>
-            <p className="text-lg font-semibold">{resultado.dados.trilha.titulo}</p>
+          <div className={`${card} surgir`}>
+            <p className="font-serif text-xl font-semibold"><span aria-hidden className="pulo mr-1 inline-block">📘</span>{resultado.dados.trilha.titulo}</p>
             <p className={sutil}>
               {plural(r.unidades, 'unidade', 'unidades')} · {plural(r.blocos, 'bloco', 'blocos')}
             </p>
@@ -86,7 +87,7 @@ export default function Importar() {
           </div>
         )
       })()}
-      {falha && <p role="alert" className="text-red-600">{falha}</p>}
+      {falha && <p role="alert" className="font-bold text-erro">{falha}</p>}
     </div>
   )
 }

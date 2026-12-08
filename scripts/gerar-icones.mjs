@@ -1,4 +1,4 @@
-// Gera os ícones PNG do PWA sem dependências: fundo escuro com um "anel de progresso".
+// Gera os ícones PNG do PWA sem dependências: fundo creme com um "anel de progresso" terracota.
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { deflateSync } from 'node:zlib'
 
@@ -20,7 +20,7 @@ const chunk = (type, data) => {
 }
 
 function png(size, padding) {
-  const bg = [15, 23, 42], ring = [99, 102, 241], track = [51, 65, 85], dot = [250, 204, 21]
+  const bg = [251, 246, 238], ring = [196, 80, 47], track = [236, 225, 209], dot = [91, 138, 99]
   const raw = Buffer.alloc((size * 4 + 1) * size)
   const c = size / 2, rOut = (size / 2) * (1 - padding), rIn = rOut * 0.72
   for (let y = 0; y < size; y++) {

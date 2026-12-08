@@ -6,7 +6,7 @@ create table public.trilhas (
   titulo text not null,
   frente text not null check (frente in ('faculdade', 'kiwify', 'ingles', 'outro')),
   prazo date,
-  cor text not null default '#6366f1',
+  cor text not null default '#c4502f',
   arquivada boolean not null default false,
   criada_em timestamptz not null default now()
 );
@@ -72,7 +72,7 @@ language plpgsql
 security invoker
 as $$
 declare
-  paleta text[] := array['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#a855f7'];
+  paleta text[] := array['#c4502f', '#2f7fc0', '#5b8a63', '#8a3f86', '#c08a1a', '#a0642d'];
   qtd int;
   v_trilha uuid;
   v_unidade uuid;

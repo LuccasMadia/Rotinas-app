@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase, supabaseConfigurado } from '../../data/supabase'
+import { botao as botaoBase, card, link, sutil } from '../estilo'
 
-const campo = 'w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-lg dark:border-slate-700 dark:bg-slate-900'
-const botao = 'w-full min-h-11 rounded-xl bg-indigo-600 px-4 py-3 font-medium text-white disabled:opacity-50'
+const campo = 'w-full rounded-2xl border-2 border-borda bg-papel px-4 py-3 text-lg transition focus:border-terra focus:outline-none'
+const botao = `${botaoBase} w-full py-3`
 
 export default function Login() {
   const navigate = useNavigate()
@@ -33,39 +34,40 @@ export default function Login() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 p-6">
-      <div>
-        <h1 className="text-3xl font-semibold">Entrar</h1>
-        <p className="mt-1 text-slate-500">Seu painel de estudos em todos os aparelhos.</p>
+      <div className="surgir">
+        <span className="mb-4 grid h-14 w-14 place-items-center rounded-3xl bg-terra text-2xl text-sobre-terra" aria-hidden>✎</span>
+        <h1 className="font-serif text-4xl font-semibold">Entrar</h1>
+        <p className={`${sutil} mt-1`}>Seu caderno de estudos em todos os aparelhos.</p>
       </div>
       {!supabaseConfigurado && (
-        <p className="rounded-xl bg-amber-100 p-3 text-amber-900">
+        <p className="rounded-2xl border-2 border-dashed border-mel-borda bg-mel-clara p-3 text-mel">
           Supabase não configurado. Veja <code>docs/setup-supabase.md</code>.
         </p>
       )}
       {etapa === 'email' ? (
-        <form onSubmit={enviarEmail} className="flex flex-col gap-3">
+        <form onSubmit={enviarEmail} className={`${card} surgir flex flex-col gap-3`}>
           <label className="flex flex-col gap-1">
-            <span className="text-sm font-medium">E-mail</span>
+            <span className="text-sm font-bold">E-mail</span>
             <input className={campo} type="email" required autoComplete="email" value={email}
               onChange={(e) => setEmail(e.target.value)} />
           </label>
           <button className={botao} disabled={enviando}>Enviar código</button>
         </form>
       ) : (
-        <form onSubmit={verificar} className="flex flex-col gap-3">
-          <p className="text-sm text-slate-500">Enviamos um código de 6 dígitos para {email}.</p>
+        <form onSubmit={verificar} className={`${card} surgir flex flex-col gap-3`}>
+          <p className={sutil}>Enviamos um código de 6 dígitos para {email}.</p>
           <label className="flex flex-col gap-1">
-            <span className="text-sm font-medium">Código</span>
+            <span className="text-sm font-bold">Código</span>
             <input className={`${campo} tracking-[0.4em]`} inputMode="numeric" autoComplete="one-time-code"
               maxLength={6} required value={codigo} onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ''))} />
           </label>
           <button className={botao} disabled={enviando}>Entrar</button>
-          <button type="button" className="min-h-11 text-sm text-indigo-600" onClick={() => { setEtapa('email'); setCodigo('') }}>
+          <button type="button" className={`${link} min-h-11 text-sm`} onClick={() => { setEtapa('email'); setCodigo('') }}>
             Usar outro e-mail
           </button>
         </form>
       )}
-      {erro && <p role="alert" className="text-red-600">{erro}</p>}
+      {erro && <p role="alert" className="font-bold text-erro">{erro}</p>}
     </main>
   )
 }

@@ -17,15 +17,20 @@ export default defineConfig({
         lang: 'pt-BR',
         display: 'standalone',
         start_url: '/',
-        background_color: '#0f172a',
-        theme_color: '#0f172a',
+        background_color: '#fbf6ee',
+        theme_color: '#fbf6ee',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
           { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { navigateFallback: 'index.html', globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
+      workbox: {
+        navigateFallback: 'index.html',
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // só as fontes latinas vão para o cache offline; as outras escritas não são usadas
+        globIgnores: ['**/*-{cyrillic,cyrillic-ext,vietnamese,greek,greek-ext}-*.woff2'],
+      },
     }),
   ],
   test: { environment: 'jsdom', setupFiles: ['./src/test/setup.ts'], globals: false },

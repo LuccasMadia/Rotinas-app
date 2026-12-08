@@ -9,8 +9,8 @@ import { supabaseConfigurado } from './supabase'
 /** Sem Supabase configurado (ou com VITE_MODO_DEMO=1), o app roda só no navegador, sem login. */
 export const modoDemo = !supabaseConfigurado || import.meta.env.VITE_MODO_DEMO === '1'
 
-const PALETA = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#a855f7']
-const CHAVE = 'estudos-demo-v2'
+const PALETA = ['#c4502f', '#2f7fc0', '#5b8a63', '#8a3f86', '#c08a1a', '#a0642d']
+const CHAVE = 'estudos-demo-v3'
 
 export function importParaTrilha(d: ImportV1, id: string, cor: string, agora: string): Trilha {
   return {
