@@ -86,10 +86,13 @@ export default function Trilha() {
               className="min-h-10 rounded-xl border border-borda bg-cartao px-2 font-semibold" />
           </label>
         </div>
-        <button className={`${botaoSec} self-start text-sm`}
-          onClick={() => despachar({ tipo: 'arquivar', trilhaId: trilha.id, arquivada: !trilha.arquivada })}>
-          {trilha.arquivada ? 'Desarquivar' : 'Arquivar'}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <Link to={`/trilhas/${trilha.id}/pdf`} className={`${botaoSec} text-sm`}><span aria-hidden>📄 </span>Baixar PDF para estudar</Link>
+          <button className={`${botaoSec} text-sm`}
+            onClick={() => despachar({ tipo: 'arquivar', trilhaId: trilha.id, arquivada: !trilha.arquivada })}>
+            {trilha.arquivada ? 'Desarquivar' : 'Arquivar'}
+          </button>
+        </div>
       </header>
       <MapaMetro trilha={trilha} concluidoEm={concluidoEm} aberto={aberto ?? null} proximoId={proximoId} onToggle={alternar} />
     </div>

@@ -2,12 +2,12 @@
 
 Use sempre estes prompts antes de enviar um conteúdo ao Claude. Os botões "Copiar prompt" da tela Importar copiam o texto de cada seção. Nenhum dos dois tem nada para preencher.
 
-- **Matéria da faculdade:** copie o prompt 1, cole no chat do Claude, anexe os PDFs da matéria e envie. Baixe o `.json` que ele entregar e importe no app (a data da prova você escolhe na importação).
+- **Matéria da faculdade:** copie o prompt 1, cole no chat do Claude, anexe os PDFs da matéria e envie. Baixe o `.json` que ele entregar e importe no app (a data da prova você escolhe na importação). Na página da matéria, "Baixar PDF para estudar" gera o PDF com o conteúdo fiel ao material, os blocos e o gabarito.
 - **Curso online (Kiwify e outras):** deixe aberta no Chrome a guia do curso (área de membros, com os módulos e aulas) e use o Claude no Chrome. Copie o prompt 2, envie, baixe o `.json` e importe.
 
 ## 1. Matéria da faculdade (PDFs)
 
-> Sou estudante EAD (Anhanguera). Estou anexando os PDFs de uma matéria. Quero que você faça, em uma só resposta, o **resumo completo** do material e a minha **trilha de estudos**, entregues juntos em um arquivo `.json`.
+> Sou estudante EAD (Anhanguera). Estou anexando os PDFs de uma matéria. Quero que você faça, em uma só resposta, o **conteúdo completo** do material, fiel ao original, e a minha **trilha de estudos**, entregues juntos em um arquivo `.json`. O app transforma esse arquivo em um PDF de estudo, então o conteúdo precisa ser o mais fiel possível aos PDFs originais.
 >
 > **COMO EU ESTUDO**
 > - Sigo uma TRILHA DE BLOCOS, em ordem, marcando cada bloco como concluído. O que importa é avançar na trilha.
@@ -16,7 +16,14 @@ Use sempre estes prompts antes de enviar um conteúdo ao Claude. Os botões "Cop
 >
 > **O QUE VOCÊ DEVE FAZER**
 > 1. Leia TODOS os PDFs por completo, do início ao fim, sem pular páginas. Pegue o **nome da matéria** dos próprios PDFs (capa, cabeçalho ou título das unidades) e use no campo `titulo` da trilha.
-> 2. Para cada unidade, escreva no campo `resumo` um **resumo completo** da unidade em Markdown, na ordem do material: autores + ano + ideia-chave, conceitos e definições, siglas, listas, classificações, comparações, fórmulas e exemplos, com os termos importantes em **negrito**. Não corte assunto por achar que "não cai na prova". No fim do resumo, liste o que veio incompleto ou com problema no PDF (páginas que eram só título, vídeo ou imagem, erros) e complete com a teoria padrão do tema, deixando claro o que não veio do PDF.
+> 2. Para cada unidade, escreva no campo `resumo` o **conteúdo da unidade, fiel ao PDF original**, em Markdown:
+>    - mesmos títulos e subtítulos, na mesma ordem do material (use `##` e `###`);
+>    - definições, citações, autores e anos com as palavras do próprio material, sem parafrasear;
+>    - tabelas do PDF como tabelas Markdown, listas como listas, fórmulas e exemplos completos, passo a passo;
+>    - imagens e gráficos descritos em uma linha, entre colchetes, no lugar onde aparecem (ex.: `[Figura: pirâmide de Maslow com 5 níveis]`);
+>    - termos importantes em **negrito**.
+>
+>    Corte só o que não é conteúdo (boas-vindas, "nesta unidade você vai…", repetições literais). Não corte assunto por achar que "não cai na prova" e não acrescente nada no meio do texto. No fim, em uma seção `### Fora do PDF`, liste o que veio incompleto ou com problema (páginas que eram só título, vídeo ou imagem, erros) e complete com a teoria padrão do tema, deixando claro que não veio do material.
 > 3. Divida cada unidade em blocos de conteúdo (`tipo: "conteudo"`), normalmente 3 ou 4, cada um com um assunto bem definido. Cada bloco tem:
 >    - `saber` ("O que você precisa saber"): o essencial daquele bloco para a prova, com os termos importantes em **negrito**.
 >    - `atividade` ("Sugestão para o iPad"): uma sugestão de desenho, tabela comparativa, linha do tempo, pirâmide, mapa mental ou diagrama que complemente as minhas anotações. Quando der, aplique o conteúdo a algo da minha vida real (trabalho, minha consultoria MADIA).
@@ -45,7 +52,7 @@ Use sempre estes prompts antes de enviar um conteúdo ao Claude. Os botões "Cop
 >     "unidades": [
 >       {
 >         "titulo": "Unidade 1 — Título da unidade",
->         "resumo": "## Unidade 1 — Título\n- **Autor (ano)**: ideia-chave.\n- **Conceito**: definição.\n\n**Faltou no PDF:** a página 12 era um vídeo.",
+>         "resumo": "## Seção 1 — Título igual ao do PDF\nTexto com as palavras do material, com os **termos** em negrito.\n\n| Coluna | Coluna |\n|---|---|\n| igual | ao PDF |\n\n### Fora do PDF\n- A página 12 era um vídeo; completei com a teoria padrão.",
 >         "blocos": [
 >           {
 >             "titulo": "Título do bloco",

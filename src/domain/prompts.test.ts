@@ -19,6 +19,8 @@ describe('extrairPrompts', () => {
     expect(faculdade.texto).toContain('"resumo"')
     expect(faculdade.texto).toContain('"versao": 1')
     expect(faculdade.texto).toContain('"tipo": "portal"')
+    expect(faculdade.texto).toMatch(/fiel ao PDF original/)
+    expect(faculdade.texto).toMatch(/tabelas Markdown/)
   })
   it('curso: Claude lê a guia aberta no navegador, sem clicar em nada que mude o curso', () => {
     expect(curso.texto).not.toMatch(/\[[A-ZÇÃÕ ]{4,}/)

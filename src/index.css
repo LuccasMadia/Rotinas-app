@@ -106,3 +106,31 @@ h1, h2, .font-serif { font-variation-settings: "SOFT" 100, "WONK" 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* tabelas do Markdown (conteúdo fiel aos PDFs) */
+.md table { @apply my-3 w-full border-collapse text-sm; }
+.md th, .md td { @apply border border-borda px-2 py-1 text-left align-top; }
+.md th { @apply bg-terra-clara font-bold; }
+.md h1, .md h2, .md h3, .md h4 { @apply mt-4 mb-1 font-serif font-semibold; }
+.md h1 { @apply text-xl; } .md h2 { @apply text-lg; } .md h3, .md h4 { @apply text-base; }
+.md blockquote { @apply my-2 border-l-4 border-borda pl-3 italic; }
+
+/* folha do PDF: sempre clara, como papel, mesmo no modo escuro */
+.folha {
+  --papel: #ffffff; --cartao: #ffffff; --borda: #d9cdbd; --tinta: #1f1915; --suave: #5f5247;
+  --terra: #b9482b; --terra-texto: #a8401f; --terra-clara: #f6e6dc;
+  --salvia: #3f6b47; --salvia-clara: #e2eedf; --mel: #7a5200; --mel-clara: #fbefd2; --mel-borda: #efd59a;
+  --erro: #b3261e; --erro-clara: #fbe3df;
+  background: #fff; color: var(--tinta);
+}
+.folha .quebra { break-before: page; }
+.folha section, .folha .bloco-pdf { break-inside: auto; }
+.folha h2, .folha h3 { break-after: avoid; }
+.folha .questao { break-inside: avoid; }
+@media print {
+  @page { size: A4; margin: 16mm 14mm; }
+  body { background: #fff !important; }
+  .nao-imprimir { display: none !important; }
+  .folha { padding: 0 !important; max-width: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

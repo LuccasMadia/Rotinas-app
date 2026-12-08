@@ -27,6 +27,10 @@ const bloco = (n: number) => screen.getByRole('button', { name: new RegExp(`^Blo
 const resumo = () => screen.getByRole('button', { name: /Resumo da unidade/ })
 
 describe('Trilha', () => {
+  it('tem link para baixar a matéria em PDF', () => {
+    renderizar()
+    expect(screen.getByRole('link', { name: /Baixar PDF/ })).toHaveAttribute('href', expect.stringMatching(/\/pdf$/))
+  })
   it('abre só uma parte por vez: abrir uma fecha a outra', async () => {
     const user = userEvent.setup()
     renderizar()

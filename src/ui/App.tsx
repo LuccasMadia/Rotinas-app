@@ -10,6 +10,7 @@ import Importar from './pages/Importar'
 import PromptGerar from './pages/PromptGerar'
 import Progresso from './pages/Progresso'
 import Login from './pages/Login'
+import TrilhaPdf from './pages/TrilhaPdf'
 
 type Guard = ComponentType<{ children: ReactNode }>
 const Livre: Guard = ({ children }) => <>{children}</>
@@ -18,6 +19,8 @@ export function AppRoutes({ Guard = modoDemo ? Livre : RequireAuth }: { Guard?: 
   return (
     <Routes>
       <Route path="/login" element={modoDemo ? <Navigate to="/" replace /> : <Login />} />
+      {/* versão para imprimir/salvar PDF: sem menu nem barra de navegação */}
+      <Route path="/trilhas/:id/pdf" element={<Guard><TrilhaPdf /></Guard>} />
       <Route element={<Guard><Layout /></Guard>}>
         <Route path="/" element={<Inicio />} />
         <Route path="/trilhas" element={<Trilhas />} />
