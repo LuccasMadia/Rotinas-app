@@ -27,7 +27,7 @@ create table public.blocos (
   user_id uuid not null default auth.uid() references auth.users on delete cascade,
   ordem int not null,
   titulo text not null,
-  tipo text not null check (tipo in ('conteudo', 'quiz', 'revisao', 'simulado', 'vespera')),
+  tipo text not null check (tipo in ('conteudo', 'quiz', 'revisao', 'simulado', 'vespera', 'portal')),
   tags text[] not null default '{}',
   saber text not null default '',
   atividade text not null default '',

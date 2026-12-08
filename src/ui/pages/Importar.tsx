@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useImportar } from '../../data/hooks'
 import { plural } from '../../domain/formatos'
 import { parseImport, resumoImport } from '../../domain/importacao'
+import { garantirPortal } from '../../domain/portal'
 import CopiarPrompts from '../components/CopiarPrompts'
 import { botao, botaoSec, card, etiqueta, link, sutil, titulo } from '../estilo'
 
@@ -23,7 +24,12 @@ export default function Importar() {
   const [texto, setTexto] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [falha, setFalha] = useState<string | null>(null)
-  const resultado = useMemo(() => (texto.trim() ? parseImport(texto) : null), [texto])
+  const resultado = useMemo(() => {
+    if (!texto.trim()) return null
+    const r = parseImport(texto)
+    // na faculdade, cada unidade ganha o lembrete do portal (aulas + exercícios) se o JSON não trouxer
+    return r.ok ? { ...r, ...garantirPortal(r.dados) } : r
+  }, [texto])
 
   async function lerArquivo(f: File | undefined) {
     if (f) setTexto(await f.text())
@@ -80,6 +86,12 @@ export default function Importar() {
             <p className={sutil}>
               {plural(r.unidades, 'unidade', 'unidades')} · {plural(r.blocos, 'bloco', 'blocos')}
             </p>
+            {resultado.adicionados > 0 && (
+              <p className="mt-2 rounded-2xl bg-mel-clara px-3 py-2 text-sm font-semibold text-mel">
+                <span aria-hidden>🏫 </span>
+                <span>+ {plural(resultado.adicionados, 'lembrete', 'lembretes')} do portal da faculdade (aulas e exercícios de cada unidade)</span>
+              </p>
+            )}
             <button className={`${botao} mt-4 w-full`} disabled={!online || enviando} onClick={confirmar}>
               {enviando ? 'Importando…' : 'Importar'}
             </button>

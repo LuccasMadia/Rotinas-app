@@ -1,5 +1,5 @@
 export type Frente = 'faculdade' | 'kiwify' | 'ingles' | 'outro'
-export type TipoBloco = 'conteudo' | 'quiz' | 'revisao' | 'simulado' | 'vespera'
+export type TipoBloco = 'conteudo' | 'quiz' | 'revisao' | 'simulado' | 'vespera' | 'portal'
 export type Tag = 'Ler' | 'iPad' | 'Praticar'
 export type Dia = string // 'YYYY-MM-DD'
 

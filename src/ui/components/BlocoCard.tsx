@@ -9,7 +9,7 @@ import Markdown from './Markdown'
 import Quiz from './Quiz'
 
 const ROTULO_TIPO: Record<Bloco['tipo'], string | null> = {
-  conteudo: null, quiz: 'Quiz', revisao: 'Revisão', simulado: 'Simulado', vespera: 'Véspera',
+  conteudo: null, quiz: 'Quiz', revisao: 'Revisão', simulado: 'Simulado', vespera: 'Véspera', portal: null,
 }
 const ICONE_TAG: Record<string, string> = { Ler: '📖', iPad: '✏️', Praticar: '🎯' }
 
@@ -28,6 +28,7 @@ export default function BlocoCard({ bloco, trilha, concluidoEm, aberto, onToggle
   const despachar = useAcao()
   const questoes = useMemo(() => questoesDoBloco(bloco, trilha), [bloco, trilha])
   const tipo = ROTULO_TIPO[bloco.tipo]
+  const portal = bloco.tipo === 'portal'
 
   return (
     <div>
@@ -35,6 +36,7 @@ export default function BlocoCard({ bloco, trilha, concluidoEm, aberto, onToggle
         <div className="flex-1">
           <p className={`font-bold leading-snug ${concluidoEm ? 'text-suave line-through decoration-2' : ''}`}>{bloco.titulo}</p>
           <p className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            {portal && <span className={`${chip} bg-mel-clara text-mel`}><span aria-hidden>🏫</span>Portal da faculdade</span>}
             {tipo && <span className={`${chip} bg-terra-clara text-terra-texto`}>{tipo}</span>}
             {bloco.tags.map((t) => (
               <span key={t} className={`${chip} border border-borda text-suave`}><span aria-hidden>{ICONE_TAG[t]}</span>{t}</span>
@@ -47,8 +49,12 @@ export default function BlocoCard({ bloco, trilha, concluidoEm, aberto, onToggle
       {aberto && (
         <div className="surgir mt-4 flex flex-col gap-3">
           {bloco.avisos && <Secao titulo="Avisos" icone="⚠️" alerta><Markdown>{bloco.avisos}</Markdown></Secao>}
-          {bloco.saber.trim() && <Secao titulo="O que você precisa saber" icone="📖"><Markdown>{bloco.saber}</Markdown></Secao>}
-          {bloco.atividade.trim() && <Secao titulo="Atividade no iPad" icone="✏️"><Markdown>{bloco.atividade}</Markdown></Secao>}
+          {bloco.saber.trim() && (
+            <Secao titulo={portal ? 'Por que importa' : 'O que você precisa saber'} icone={portal ? '🏫' : '📖'}><Markdown>{bloco.saber}</Markdown></Secao>
+          )}
+          {bloco.atividade.trim() && (
+            <Secao titulo={portal ? 'O que fazer no portal' : 'Atividade no iPad'} icone={portal ? '📋' : '✏️'}><Markdown>{bloco.atividade}</Markdown></Secao>
+          )}
           {bloco.exercicios && <Secao titulo="Exercícios" icone="🧮"><Markdown>{bloco.exercicios}</Markdown></Secao>}
           {questoes.length > 0 && (
             <Secao titulo={bloco.tipo === 'simulado' ? 'Simulado' : 'Quiz'} icone="🎯">
@@ -69,7 +75,7 @@ export default function BlocoCard({ bloco, trilha, concluidoEm, aberto, onToggle
           ) : (
             <button className={`${botao} self-start`}
               onClick={() => despachar({ tipo: 'concluir', blocoId: bloco.id, concluidoEm: new Date().toISOString() })}>
-              Marcar como concluído
+              {portal ? 'Feito no portal' : 'Marcar como concluído'}
             </button>
           )}
         </div>

@@ -28,7 +28,7 @@ const questao = z
 const bloco = z
   .object({
     titulo: texto,
-    tipo: z.enum(['conteudo', 'quiz', 'revisao', 'simulado', 'vespera'], 'tipo desconhecido'),
+    tipo: z.enum(['conteudo', 'quiz', 'revisao', 'simulado', 'vespera', 'portal'], 'tipo desconhecido'),
     tags: z.array(z.enum(['Ler', 'iPad', 'Praticar'], 'tag desconhecida (use Ler, iPad ou Praticar)')),
     saber: z.string().optional(),
     atividade: z.string().optional(),

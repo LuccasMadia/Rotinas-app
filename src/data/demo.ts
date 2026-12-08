@@ -1,6 +1,7 @@
 import exemplo from '../../examples/trilha-exemplo.json'
 import { hojeSP, somarDias } from '../domain/datas'
 import type { ImportV1 } from '../domain/importacao'
+import { garantirPortal } from '../domain/portal'
 import { blocosEmOrdem, type Bloco, type Dia, type Trilha } from '../domain/types'
 import type { Acao } from './filaOffline'
 import { aplicarPendentes, type Dados } from './pendentes'
@@ -10,7 +11,7 @@ import { supabaseConfigurado } from './supabase'
 export const modoDemo = !supabaseConfigurado || import.meta.env.VITE_MODO_DEMO === '1'
 
 const PALETA = ['#c4502f', '#2f7fc0', '#5b8a63', '#8a3f86', '#c08a1a', '#a0642d']
-const CHAVE = 'estudos-demo-v3'
+const CHAVE = 'estudos-demo-v4'
 
 export function importParaTrilha(d: ImportV1, id: string, cor: string, agora: string): Trilha {
   return {
@@ -51,7 +52,7 @@ const ingles: ImportV1 = {
 
 /** Trilhas de exemplo com um histórico que termina há 3 dias, para mostrar o aviso de retomada. */
 export function dadosIniciais(hoje: Dia): Dados {
-  const base = exemplo as ImportV1
+  const base = garantirPortal(exemplo as ImportV1).dados
   const fac = importParaTrilha({ ...base, trilha: { ...base.trilha, prazo: somarDias(hoje, 25) } }, 'demo-fac', PALETA[0], `${somarDias(hoje, -14)}T12:00:00Z`)
   const ing = importParaTrilha(ingles, 'demo-ing', PALETA[1], `${somarDias(hoje, -14)}T12:00:00Z`)
   // 20h em São Paulo = 23h UTC

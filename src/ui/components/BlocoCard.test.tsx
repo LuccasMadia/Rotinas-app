@@ -13,6 +13,15 @@ const t = trilhaFake({ id: 't', unidades: [[40]] })
 const bloco = { ...blocosEmOrdem(t)[0], saber: 'Taylor **1911**', atividade: 'Desenhe', tags: ['Ler' as const] }
 
 describe('BlocoCard', () => {
+  it('bloco do portal aparece como lembrete, com checklist do que fazer no portal', () => {
+    const portal = { ...bloco, tipo: 'portal' as const, saber: 'Conta para a aprovação.', atividade: '- Responder aos exercícios' }
+    render(<BlocoCard bloco={portal} trilha={t} concluidoEm={null} aberto onToggle={() => {}} />)
+    expect(screen.getByText('Portal da faculdade')).toBeInTheDocument()
+    expect(screen.getByText('Por que importa')).toBeInTheDocument()
+    expect(screen.getByText('O que fazer no portal')).toBeInTheDocument()
+    expect(screen.queryByText('Atividade no iPad')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Feito no portal' })).toBeInTheDocument()
+  })
   it('mostra só as seções que existem', () => {
     render(<BlocoCard bloco={bloco} trilha={t} concluidoEm={null} aberto onToggle={() => {}} />)
     expect(screen.getByText('O que você precisa saber')).toBeInTheDocument()

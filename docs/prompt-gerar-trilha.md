@@ -40,14 +40,15 @@ Curso sem PDF (Kiwify, inglês): use só o prompt 3.
 >    - `atividade` ("Atividade no iPad"): uma tarefa concreta de desenhar ou anotar (linha do tempo, tabela comparativa, pirâmide, mapa mental, diagrama). Quando der, aplique o conteúdo a algo da minha vida real (trabalho, minha consultoria MADIA).
 >    - `tags`: uma ou mais entre `Ler`, `iPad`, `Praticar`.
 >    - `avisos` (opcional): quando o PDF tiver erro, inconsistência ou lacuna.
-> 4. No fim de CADA unidade, inclua um bloco `tipo: "quiz"` (tag `Praticar`) com 4 a 5 questões de múltipla escolha no estilo da prova da Anhanguera (associar autor e ideia, achar a alternativa incorreta, conceitos). Cada questão tem 4 ou 5 `alternativas`, o índice da `correta` (começando em 0) e uma `explicacao` curta de por que a certa é certa.
-> 5. Se a matéria tiver cálculo (ex.: matemática financeira, capital de giro), troque parte da leitura por `exercicios` (Markdown): exercícios resolvidos passo a passo e exercícios para eu fazer, com gabarito.
-> 6. Termine com uma unidade chamada "Reta final" contendo, nesta ordem: um bloco `revisao` (revisão de memória), um bloco `simulado` SEM o campo `quiz` (o app monta o simulado juntando todas as questões) e um bloco `vespera` (revisão relâmpago para a véspera).
+> 4. Depois dos blocos de conteúdo de CADA unidade, inclua um bloco `tipo: "quiz"` (tag `Praticar`) com 4 a 5 questões de múltipla escolha no estilo da prova da Anhanguera (associar autor e ideia, achar a alternativa incorreta, conceitos). Cada questão tem 4 ou 5 `alternativas`, o índice da `correta` (começando em 0) e uma `explicacao` curta de por que a certa é certa.
+> 5. Feche CADA unidade com um bloco `tipo: "portal"` (tag `Praticar`), chamado "Portal: aulas e exercícios da [unidade]". O portal da faculdade tem aulas e exercícios por unidade que contam para a aprovação. Em `saber`, explique em uma linha por que isso importa; em `atividade`, faça um checklist em lista: assistir a todas as aulas da unidade no portal, responder aos exercícios da unidade no portal e conferir se a unidade ficou concluída.
+> 6. Se a matéria tiver cálculo (ex.: matemática financeira, capital de giro), troque parte da leitura por `exercicios` (Markdown): exercícios resolvidos passo a passo e exercícios para eu fazer, com gabarito.
+> 7. Termine com uma unidade chamada "Reta final" contendo, nesta ordem: um bloco `portal` chamado "Portal: conferir pendências antes da prova" (checklist: todas as unidades concluídas no portal, exercícios respondidos, nada pendente para a aprovação), um bloco `revisao` (revisão de memória), um bloco `simulado` SEM o campo `quiz` (o app monta o simulado juntando todas as questões) e um bloco `vespera` (revisão relâmpago para a véspera).
 >
 > **REGRAS**
 > - Não dê conselhos sobre sono, descanso, horários ou rotina de estudos, e não estime quanto tempo cada bloco leva.
 > - Entregue **somente** um JSON no formato abaixo, **como arquivo `.json` para download** (não cole o JSON na conversa, porque ele é longo).
-> - Use exatamente estes nomes de campos. `tipo` é um de: `conteudo`, `quiz`, `revisao`, `simulado`, `vespera`. `frente` é um de: `faculdade`, `kiwify`, `ingles`, `outro`. O texto dentro de `resumo`, `saber`, `atividade`, `avisos` e `exercicios` é Markdown.
+> - Use exatamente estes nomes de campos. `tipo` é um de: `conteudo`, `quiz`, `portal`, `revisao`, `simulado`, `vespera`. `frente` é um de: `faculdade`, `kiwify`, `ingles`, `outro`. O texto dentro de `resumo`, `saber`, `atividade`, `avisos` e `exercicios` é Markdown.
 > - Depois do arquivo, me diga em até 3 linhas quantas unidades e blocos a trilha tem e o que veio faltando nos PDFs.
 >
 > Exemplo do formato (com conteúdo encurtado):
@@ -84,12 +85,21 @@ Curso sem PDF (Kiwify, inglês): use só o prompt 3.
 >                 "explicacao": "A opção C está incorreta porque..."
 >               }
 >             ]
+>           },
+>           {
+>             "titulo": "Portal: aulas e exercícios da Unidade 1",
+>             "tipo": "portal",
+>             "tags": ["Praticar"],
+>             "saber": "Os exercícios e as aulas do portal contam para a aprovação.",
+>             "atividade": "- Assistir a todas as aulas da unidade no portal\n- Responder aos exercícios da unidade no portal\n- Conferir se a unidade ficou concluída"
 >           }
 >         ]
 >       },
 >       {
 >         "titulo": "Reta final",
 >         "blocos": [
+>           { "titulo": "Portal: conferir pendências antes da prova", "tipo": "portal", "tags": ["Praticar"],
+>             "saber": "Tudo do portal precisa estar feito para a aprovação.", "atividade": "- Todas as unidades concluídas no portal\n- Exercícios respondidos" },
 >           { "titulo": "Revisão de memória", "tipo": "revisao", "tags": ["iPad"],
 >             "saber": "O que revisar.", "atividade": "Refaça de memória os esquemas principais." },
 >           { "titulo": "Simulado misto", "tipo": "simulado", "tags": ["Praticar"],

@@ -8,6 +8,7 @@ const importar = vi.hoisted(() => vi.fn())
 vi.mock('../../data/hooks', () => ({ useImportar: () => importar }))
 
 import Importar from './Importar'
+import { garantirPortal } from '../../domain/portal'
 
 const exemplo = readFileSync('examples/trilha-exemplo.json', 'utf8')
 const colar = (texto: string) => fireEvent.change(screen.getByLabelText('Cole o JSON'), { target: { value: texto } })
@@ -22,9 +23,10 @@ describe('Importar', () => {
     importar.mockResolvedValue('nova-id')
     render(<MemoryRouter><Importar /></MemoryRouter>)
     colar(exemplo)
-    expect(screen.getByText('3 unidades · 11 blocos')).toBeInTheDocument()
+    expect(screen.getByText('3 unidades · 13 blocos')).toBeInTheDocument()
+    expect(screen.getByText('+ 2 lembretes do portal da faculdade (aulas e exercícios de cada unidade)')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Importar' }))
-    expect(importar).toHaveBeenCalledWith(JSON.parse(exemplo))
+    expect(importar).toHaveBeenCalledWith(garantirPortal(JSON.parse(exemplo)).dados)
   })
   it('copia o prompt padrão de cada etapa antes de enviar ao Claude', async () => {
     const user = userEvent.setup()
