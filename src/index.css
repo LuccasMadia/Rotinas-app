@@ -103,6 +103,23 @@ h1, h2, .font-serif { font-variation-settings: "SOFT" 100, "WONK" 0; }
 @keyframes brilho { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--terra) 35%, transparent); } 50% { box-shadow: 0 0 0 8px transparent; } }
 .brilho { animation: brilho 2.2s ease-in-out infinite; }
 
+/* abrir e fechar blocos (mesma duração de RECOLHER_MS) */
+@keyframes recolher { from { grid-template-rows: 0fr; opacity: 0; } to { grid-template-rows: 1fr; opacity: 1; } }
+@keyframes recolher-fechando { from { grid-template-rows: 1fr; opacity: 1; } to { grid-template-rows: 0fr; opacity: 0; } }
+.recolher { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; animation: recolher 450ms cubic-bezier(.4, 0, .2, 1); }
+.recolher-fechando { pointer-events: none; animation: recolher-fechando 450ms cubic-bezier(.4, 0, .2, 1) forwards; }
+
+/* bloco concluído: selo se desenhando e confetes */
+@keyframes comemorar { from { opacity: 0; transform: scale(.94); } 60% { transform: scale(1.02); } to { opacity: 1; transform: none; } }
+.comemorar { animation: comemorar .4s ease-out backwards; }
+@keyframes riscar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.riscar { stroke-dasharray: 1; animation: riscar .4s .25s ease-out backwards; }
+@keyframes confete {
+  0% { opacity: 0; transform: scale(.3); } 20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1); }
+}
+.confete { position: absolute; width: 8px; height: 8px; border-radius: 3px; opacity: 0; animation: confete .9s .2s ease-out; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

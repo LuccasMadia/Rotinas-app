@@ -4,9 +4,10 @@ import BlocoCard from './BlocoCard'
 import Markdown from './Markdown'
 
 /** `aberto` é a única parte aberta: o id de um bloco ou `resumo:<id da unidade>`. */
-export default function MapaMetro({ trilha, concluidoEm, aberto, proximoId, onToggle }: {
+export default function MapaMetro({ trilha, concluidoEm, aberto, proximoId, onToggle, comemorando, onConcluir, onDesfazer }: {
   trilha: Trilha; concluidoEm: Map<string, string>; aberto: string | null; proximoId: string | null
   onToggle: (chave: string) => void
+  comemorando: string | null; onConcluir: (blocoId: string) => void; onDesfazer: () => void
 }) {
   const unidades = [...trilha.unidades].sort((a, b) => a.ordem - b.ordem)
   let n = 0
@@ -53,7 +54,8 @@ export default function MapaMetro({ trilha, concluidoEm, aberto, proximoId, onTo
                       style={proximo ? { borderColor: trilha.cor } : undefined}>
                       {proximo && <p className={`${etiqueta} mb-1 !text-terra-texto`}>✨ Próximo</p>}
                       <BlocoCard bloco={b} trilha={trilha} concluidoEm={concluidoEm.get(b.id) ?? null}
-                        aberto={aberto === b.id} onToggle={() => onToggle(b.id)} />
+                        aberto={aberto === b.id} onToggle={() => onToggle(b.id)}
+                        comemorando={comemorando === b.id} onConcluir={() => onConcluir(b.id)} onDesfazer={onDesfazer} />
                     </div>
                   </li>
                 )

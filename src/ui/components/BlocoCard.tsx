@@ -5,8 +5,10 @@ import { formatarDiaCurto } from '../../domain/formatos'
 import { questoesDoBloco } from '../../domain/simulado'
 import type { Bloco, Trilha } from '../../domain/types'
 import { botao, botaoSec, chip, etiqueta } from '../estilo'
+import Comemoracao from './Comemoracao'
 import Markdown from './Markdown'
 import Quiz from './Quiz'
+import Recolher from './Recolher'
 
 const ROTULO_TIPO: Record<Bloco['tipo'], string | null> = {
   conteudo: null, quiz: 'Quiz', revisao: 'Revisão', simulado: 'Simulado', vespera: 'Véspera', portal: null,
@@ -22,8 +24,9 @@ function Secao({ titulo, icone, children, alerta }: { titulo: string; icone: str
   )
 }
 
-export default function BlocoCard({ bloco, trilha, concluidoEm, aberto, onToggle }: {
+export default function BlocoCard({ bloco, trilha, concluidoEm, aberto, onToggle, comemorando, onConcluir, onDesfazer }: {
   bloco: Bloco; trilha: Trilha; concluidoEm: string | null; aberto: boolean; onToggle: () => void
+  comemorando?: boolean; onConcluir?: () => void; onDesfazer?: () => void
 }) {
   const despachar = useAcao()
   const questoes = useMemo(() => questoesDoBloco(bloco, trilha), [bloco, trilha])
@@ -46,8 +49,8 @@ export default function BlocoCard({ bloco, trilha, concluidoEm, aberto, onToggle
         <span aria-hidden className={`mt-1 text-suave transition-transform duration-300 ${aberto ? 'rotate-90' : ''}`}>▸</span>
       </button>
 
-      {aberto && (
-        <div className="surgir mt-4 flex flex-col gap-3">
+      <Recolher aberto={aberto}>
+        <div className="mt-4 flex flex-col gap-3">
           {bloco.avisos && <Secao titulo="Avisos" icone="⚠️" alerta><Markdown>{bloco.avisos}</Markdown></Secao>}
           {bloco.saber.trim() && (
             <Secao titulo={portal ? 'Por que importa' : 'O que você precisa saber'} icone={portal ? '🏫' : '📖'}><Markdown>{bloco.saber}</Markdown></Secao>
@@ -64,22 +67,23 @@ export default function BlocoCard({ bloco, trilha, concluidoEm, aberto, onToggle
               </div>
             </Secao>
           )}
+          {comemorando && <Comemoracao texto="Bloco concluído!" />}
           {concluidoEm ? (
             <div className="flex flex-wrap items-center gap-3">
               <p className="flex items-center gap-2 font-bold text-salvia">
                 <span className="pulo grid h-7 w-7 place-items-center rounded-full bg-salvia-clara" aria-hidden>✓</span>
                 <span>Concluído em {formatarDiaCurto(diaSP(concluidoEm))}</span>
               </p>
-              <button className={botaoSec} onClick={() => despachar({ tipo: 'desfazer', blocoId: bloco.id })}>Desfazer</button>
+              <button className={botaoSec} onClick={() => { despachar({ tipo: 'desfazer', blocoId: bloco.id }); onDesfazer?.() }}>Desfazer</button>
             </div>
           ) : (
             <button className={`${botao} self-start`}
-              onClick={() => despachar({ tipo: 'concluir', blocoId: bloco.id, concluidoEm: new Date().toISOString() })}>
+              onClick={() => { despachar({ tipo: 'concluir', blocoId: bloco.id, concluidoEm: new Date().toISOString() }); onConcluir?.() }}>
               {portal ? 'Feito no portal' : 'Marcar como concluído'}
             </button>
           )}
         </div>
-      )}
+      </Recolher>
     </div>
   )
 }

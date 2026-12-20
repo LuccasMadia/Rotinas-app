@@ -4,10 +4,12 @@ import { useAcao, useDados } from '../../data/hooks'
 import { hojeSP } from '../../domain/datas'
 import { NOME_FRENTE, plural } from '../../domain/formatos'
 import { calcularRitmo, formatarRitmo } from '../../domain/ritmo'
+import { blocosEmOrdem } from '../../domain/types'
 import AnelProgresso from '../components/AnelProgresso'
 import MapaMetro from '../components/MapaMetro'
 import SeloPrazo from '../components/SeloPrazo'
 import { botaoSec, card, etiqueta, link, sutil, titulo } from '../estilo'
+import { COMEMORACAO_MS, RECOLHER_MS, semMovimento } from '../movimento'
 
 function Info({ rotulo, valor }: { rotulo: string; valor: ReactNode }) {
   return (
@@ -17,6 +19,10 @@ function Info({ rotulo, valor }: { rotulo: string; valor: ReactNode }) {
     </div>
   )
 }
+
+const rolarAte = (chave: string) =>
+  document.getElementById(chave.startsWith('resumo:') ? chave : `bloco-${chave}`)
+    ?.scrollIntoView?.({ behavior: semMovimento() ? 'auto' : 'smooth', block: 'start' })
 
 export default function Trilha() {
   const { id } = useParams()
@@ -42,20 +48,51 @@ export default function Trilha() {
     rolou.current = true
   }, [aberto, params, proximoId])
 
+  // concluir: comemora → fecha o bloco → abre o próximo; qualquer toque no meio cancela o que falta
+  const [comemorando, setComemorando] = useState<string | null>(null)
+  const passo = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(passo.current), [])
+
   if (!trilha || !r) {
     return carregando ? null : (
       <div className={card}>Trilha não encontrada. <Link to="/trilhas" className={link}>Voltar</Link></div>
     )
   }
 
+  const cancelarPassos = () => { clearTimeout(passo.current); setComemorando(null) }
+
+  // rola de novo quando o bloco termina de abrir: no fim da página, antes disso não há espaço para rolar
+  const levarAte = (chave: string, espera = 0) => {
+    passo.current = setTimeout(() => {
+      rolarAte(chave)
+      passo.current = setTimeout(() => rolarAte(chave), RECOLHER_MS)
+    }, espera)
+  }
+
   const alternar = (chave: string) => {
+    cancelarPassos()
     const abrindo = aberto !== chave
     setAberto(abrindo ? chave : null)
-    // ao fechar a parte de cima a página encolhe: traz a parte aberta para a tela
-    if (abrindo) {
-      requestAnimationFrame(() => document.getElementById(chave.startsWith('resumo:') ? chave : `bloco-${chave}`)
-        ?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }))
+    // ao fechar a parte de cima a página encolhe: espera terminar e traz a parte aberta para a tela
+    if (abrindo) levarAte(chave, aberto && !semMovimento() ? RECOLHER_MS : 0)
+  }
+
+  const aoConcluir = (blocoId: string) => {
+    cancelarPassos()
+    const blocos = blocosEmOrdem(trilha)
+    const i = blocos.findIndex((b) => b.id === blocoId)
+    const proximo = [...blocos.slice(i + 1), ...blocos.slice(0, i)].find((b) => !concluidoEm.has(b.id))
+    const abrirProximo = () => {
+      if (!proximo) return
+      setAberto(proximo.id)
+      levarAte(proximo.id)
     }
+    setComemorando(blocoId)
+    passo.current = setTimeout(() => {
+      setComemorando(null)
+      setAberto(null)
+      passo.current = setTimeout(abrirProximo, semMovimento() ? 0 : RECOLHER_MS)
+    }, COMEMORACAO_MS)
   }
 
   const status =
@@ -94,7 +131,8 @@ export default function Trilha() {
           </button>
         </div>
       </header>
-      <MapaMetro trilha={trilha} concluidoEm={concluidoEm} aberto={aberto ?? null} proximoId={proximoId} onToggle={alternar} />
+      <MapaMetro trilha={trilha} concluidoEm={concluidoEm} aberto={aberto ?? null} proximoId={proximoId} onToggle={alternar}
+        comemorando={comemorando} onConcluir={aoConcluir} onDesfazer={cancelarPassos} />
     </div>
   )
 }
